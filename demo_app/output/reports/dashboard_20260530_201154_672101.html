@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>农牧AI · 家禽产蛋下降处置流程</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:#eef2f6;color:#24323f;min-height:100vh}
+.header{background:linear-gradient(135deg,#17324f,#2563a6);color:#fff;padding:28px 32px}
+.header h1{font-size:26px;font-weight:700;margin-bottom:6px}
+.header .meta{font-size:13px;opacity:.82}
+.header-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.header-actions{display:flex;gap:10px;flex-wrap:wrap}
+.header-link{display:inline-flex;align-items:center;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,.18)}
+.header-link:hover{background:rgba(255,255,255,.2)}
+.template-alert{display:none;max-width:1440px;margin:16px auto 0;padding:14px 18px;border-radius:14px;background:#fff7e6;border:1px solid #f5d28c;color:#7c4a00;box-shadow:0 8px 24px rgba(15,23,42,.04)}
+.template-alert strong{display:block;margin-bottom:6px}
+.template-alert a{color:#0f5aa6;font-weight:700}
+.template-mode .template-alert{display:block}
+.nav{display:flex;gap:0;background:#fff;border-bottom:1px solid #d9e2ec;padding:0 24px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(15,23,42,.05);overflow:auto}
+.nav-tab{padding:14px 20px;cursor:pointer;font-size:14px;color:#60758a;border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap;user-select:none}
+.nav-tab:hover{color:#2563a6;background:#f5f8fb}
+.nav-tab.active{color:#2563a6;border-bottom-color:#2563a6;font-weight:700}
+.content{max-width:1440px;margin:0 auto;padding:24px}
+.page{display:none}
+.page.active{display:block}
+.hero{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:18px}
+.hero-card,.mini-grid,.chart-card,.table-card,.priority-card{background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(15,23,42,.05)}
+.hero-card{padding:22px 24px}
+.eyebrow{font-size:12px;color:#60758a;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px}
+.hero-title{font-size:28px;line-height:1.35;font-weight:800;margin-bottom:10px;color:#16212b}
+.hero-desc{font-size:15px;line-height:1.7;color:#516577}
+.hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pill{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;background:#edf2f7;color:#36506a}
+.pill.good{background:#d9f5e5;color:#19633c}
+.pill.warn{background:#ffe1e1;color:#b12626}
+.pill.watch{background:#fff0d9;color:#9a5a00}
+.pill.neutral{background:#edf2f7;color:#516577}
+.mini-grid{padding:16px;display:grid;grid-template-columns:1fr;gap:10px}
+.mini-item{background:#f8fbfd;border:1px solid #e2e8f0;border-radius:14px;padding:14px 16px}
+.mini-label{font-size:12px;color:#60758a;margin-bottom:6px}
+.mini-value{font-size:24px;font-weight:800;color:#16212b}
+.mini-sub{font-size:12px;color:#7a8c9d;margin-top:4px}
+.ai-card{background:linear-gradient(135deg,#eef4ff,#edf2ff);border:1px solid #cbd7f7;border-radius:16px;padding:16px 18px;margin-bottom:18px;color:#2f3f9c}
+.ai-card strong{display:block;margin-bottom:6px}
+.summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.summary-card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 8px 24px rgba(15,23,42,.05)}
+.summary-card .label{font-size:12px;color:#60758a;margin-bottom:8px}
+.summary-card .value{font-size:20px;font-weight:800;line-height:1.45;color:#16212b}
+.summary-card .sub{font-size:13px;color:#60758a;margin-top:8px;line-height:1.6}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:18px}
+.kpi-card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 8px 24px rgba(15,23,42,.05);border-top:4px solid #2563a6}
+.kpi-card.warn{border-top-color:#dc2626}
+.kpi-card.success{border-top-color:#16a34a}
+.kpi-card.watch{border-top-color:#d97706}
+.kpi-val{font-size:30px;font-weight:800;color:#16212b;line-height:1.2}
+.kpi-label{font-size:13px;color:#516577;margin-top:6px;font-weight:700}
+.kpi-sub{font-size:12px;color:#7a8c9d;margin-top:4px;line-height:1.6}
+.priority-card{padding:18px;margin-bottom:18px}
+.priority-card h3,.chart-card h3,.table-header h3{font-size:16px;color:#223142}
+.priority-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+.priority-item{border:1px solid #e2e8f0;border-radius:14px;padding:14px;background:#f8fbfd}
+.priority-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:8px}
+.priority-title{font-size:15px;font-weight:800;color:#16212b;line-height:1.5}
+.priority-badge{background:#fff0d9;color:#9a5a00;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.priority-meta{font-size:12px;color:#60758a;margin-bottom:8px}
+.priority-desc{font-size:13px;line-height:1.7;color:#314455;margin-bottom:8px}
+.priority-trigger{font-size:12px;color:#7a8c9d;line-height:1.6}
+.empty-state{padding:16px;border-radius:12px;background:#f8fbfd;color:#60758a;font-size:13px}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.chart-card{padding:18px}
+.chart-card h3{margin-bottom:16px}
+.bar-chart{display:flex;align-items:flex-end;gap:18px;height:190px;padding-top:8px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.bar-fill{width:54px;border-radius:10px 10px 0 0;transition:height .6s ease;min-height:6px}
+.bar-label{font-size:12px;color:#60758a;margin-top:10px;text-align:center;line-height:1.5}
+.bar-val{font-size:11px;color:#7a8c9d;margin-bottom:6px}
+.pie-container{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.pie{width:150px;height:150px;border-radius:50%;background:conic-gradient(#2f855a 0deg 288.0deg, #dd6b20 288.0deg 360.0deg);flex-shrink:0}
+.pie-legend{display:flex;flex-direction:column;gap:10px;min-width:180px}
+.pie-item{display:flex;align-items:center;gap:8px;font-size:13px}
+.pie-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+.pie-count{color:#60758a;font-size:12px;margin-left:auto}
+.explainer{padding:14px;border-radius:12px;background:#f8fbfd;border:1px solid #e2e8f0}
+.explainer table{width:100%;border-collapse:collapse;font-size:13px}
+.explainer td{padding:8px 0;border-bottom:1px dashed #dde5ec}
+.explainer td:first-child{color:#60758a;width:160px}
+.explainer tr:last-child td{border-bottom:none}
+.table-card{overflow:hidden;margin-bottom:18px}
+.table-header{padding:16px 18px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.table-tools{display:flex;gap:8px;align-items:center}
+.search-box{padding:8px 12px;border:1px solid #d7e2eb;border-radius:10px;font-size:13px;width:220px;outline:none}
+.search-box:focus{border-color:#2563a6;box-shadow:0 0 0 3px rgba(37,99,166,.12)}
+.pagination{display:flex;justify-content:center;align-items:center;gap:8px;padding:16px}
+.pagination button{padding:7px 14px;border:1px solid #d7e2eb;border-radius:8px;background:#fff;cursor:pointer;font-size:13px}
+.pagination button:hover:not(:disabled){background:#f5f8fb}
+.pagination button:disabled{opacity:.4;cursor:default}
+.page-info{font-size:13px;color:#60758a}
+table.data-table{width:100%;border-collapse:collapse;font-size:12px}
+table.data-table th{background:#f8fbfd;padding:11px 12px;text-align:left;font-weight:700;color:#33485c;border-bottom:2px solid #e2e8f0;cursor:pointer;user-select:none;white-space:nowrap}
+table.data-table th:hover{background:#edf4f9}
+table.data-table th .sort-arrow{font-size:10px;margin-left:4px;opacity:.4}
+table.data-table th.sorted .sort-arrow{opacity:1}
+table.data-table td{padding:10px 12px;border-bottom:1px solid #eef3f7;color:#33485c;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table.data-table tr:hover{background:#f8fbfd}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700}
+.badge-待处理{background:#ffe1e1;color:#b12626}
+.badge-处理中{background:#fff0d9;color:#9a5a00}
+.badge-已关闭{background:#d9f5e5;color:#19633c}
+.badge-高风险{background:#ffe1e1;color:#b12626}
+.badge-一般风险{background:#fff0d9;color:#9a5a00}
+.badge-低风险{background:#e3efff;color:#225ea8}
+.detail-row{display:none}
+.detail-row.open{display:table-row}
+.detail-row td{background:#f8fbfd;padding:16px 20px!important;max-width:none!important;white-space:normal!important}
+.detail-card{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.detail-section{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px}
+.detail-section h4{font-size:13px;color:#4a5f73;margin:0 0 10px 0;border-bottom:1px solid #e2e8f0;padding-bottom:8px}
+.field{display:flex;justify-content:space-between;padding:4px 0;font-size:12px;gap:12px}
+.fkey{color:#60758a}
+.fval{color:#16212b;font-weight:600;text-align:right}
+.timeline-mini{font-size:12px}
+.tm-item{padding:6px 0 6px 16px;border-left:2px solid #d7e2eb;position:relative}
+.tm-item::before{content:'';position:absolute;left:-5px;top:10px;width:8px;height:8px;border-radius:50%;background:#2563a6}
+.task-row{cursor:pointer}
+.task-row:hover{background:#ebf4ff!important}
+.task-row.expanded{background:#ebf4ff!important}
+pre{font-size:12px;color:#33485c;line-height:1.8;white-space:pre-wrap;font-family:'SF Mono',Monaco,monospace}
+@media(max-width:1024px){.hero,.summary-grid,.chart-row{grid-template-columns:1fr}.priority-list{grid-template-columns:1fr}}
+@media(max-width:768px){.content{padding:16px}.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bar-fill{width:38px}.search-box{width:100%}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1>农牧AI · 家禽产蛋下降处置流程</h1>
+      <div class="meta">版本 1.0.0 | 运行 ID: 20260530_201154_672101 | 生成时间: 2026-05-30 20:11:54</div>
+    </div>
+    <div class="header-actions">
+      <a class="header-link" href="http://127.0.0.1:8080/">返回首页</a>
+      <a class="header-link" href="http://127.0.0.1:8080/reports">报告列表</a>
+      <a class="header-link" href="http://127.0.0.1:8080/api/reports/latest">最新报告</a>
+    </div>
+  </div>
+</div>
+<div class="template-alert">
+  <strong>这是报告模板文件，不是最终报告。</strong>
+  你现在看到的 `{{...}}` 是待替换占位符。请改为打开
+  <a href="http://127.0.0.1:8080/reports">报告列表</a>
+  或
+  <a href="http://127.0.0.1:8080/api/reports/latest">最新报告</a>。
+</div>
+<script>
+(function(){
+  if (document.title.indexOf('{{' + 'WORKFLOW_NAME}}') !== -1) {
+    document.documentElement.classList.add('template-mode');
+  }
+})();
+</script>
+<div class="nav">
+  <div class="nav-tab active" onclick="switchTab('overview',this)">一眼看懂</div>
+  <div class="nav-tab" onclick="switchTab('tasks',this)">任务清单</div>
+  <div class="nav-tab" onclick="switchTab('feedback',this)">处置回写</div>
+  <div class="nav-tab" onclick="switchTab('timeline',this)">流转日志</div>
+  <div class="nav-tab" onclick="switchTab('environment',this)">环境数据</div>
+  <div class="nav-tab" onclick="switchTab('log',this)">执行日志</div>
+</div>
+<div class="content">
+
+<div id="page-overview" class="page active">
+  <div class="hero">
+    <div class="hero-card">
+      <div class="eyebrow">一句话结论</div>
+      <div class="hero-title">大部分问题已处理，但还有 2 个任务需要继续跟进。</div>
+      <div class="hero-desc">本次共 10 个任务，已关闭 8 个，主要问题是 氨气过高。</div>
+      <div class="hero-tags">
+        <span class="pill watch">基本可控</span>
+        <span class="pill">氨气过高（10 次）</span>
+        <span class="pill">1 个农场 / 1 个圈舍</span>
+      </div>
+    </div>
+    <div class="mini-grid">
+      <div class="mini-item">
+        <div class="mini-label">还需要继续处理</div>
+        <div class="mini-value">2</div>
+        <div class="mini-sub">待处理 + 处理中任务数</div>
+      </div>
+      <div class="mini-item">
+        <div class="mini-label">已经完成闭环</div>
+        <div class="mini-value">8</div>
+        <div class="mini-sub">已关闭任务数</div>
+      </div>
+      <div class="mini-item">
+        <div class="mini-label">平均处理时长</div>
+        <div class="mini-value">0.0 分钟</div>
+        <div class="mini-sub">从创建到关闭的平均耗时</div>
+      </div>
+    </div>
+  </div>
+
+  
+
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="label">现在最该做什么</div>
+      <div class="value">优先处理剩余未闭环任务，确认现场执行人与关闭结果。</div>
+      <div class="sub">先按这个动作继续推进，最快能把当前报告里的重点问题看完。</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">影响范围</div>
+      <div class="value">1 个农场 / 1 个圈舍</div>
+      <div class="sub">这是本次任务覆盖到的现场范围。</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">最主要的问题</div>
+      <div class="value">氨气过高（10 次）</div>
+      <div class="sub">这是本次出现次数最多的问题类型。</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">高风险任务</div>
+      <div class="value">5 个</div>
+      <div class="sub">高风险任务建议优先处理，再看一般风险。</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-val">279</div>
+      <div class="kpi-label">关联数据记录</div>
+      <div class="kpi-sub">本次报告引用的环境数据条数</div>
+    </div>
+    <div class="kpi-card warn">
+      <div class="kpi-val">10</div>
+      <div class="kpi-label">生成任务数</div>
+      <div class="kpi-sub">高风险 5 个，一般风险 5 个</div>
+    </div>
+    <div class="kpi-card success">
+      <div class="kpi-val">80.0%</div>
+      <div class="kpi-label">闭环完成率</div>
+      <div class="kpi-sub">已关闭 8 个，总计 10 个</div>
+    </div>
+    <div class="kpi-card watch">
+      <div class="kpi-val">2</div>
+      <div class="kpi-label">未闭环任务</div>
+      <div class="kpi-sub">处理中 2 个，待处理 0 个</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">28</div>
+      <div class="kpi-label">状态流转次数</div>
+      <div class="kpi-sub">任务从创建到关闭总共发生的状态变化次数</div>
+    </div>
+  </div>
+
+  <div class="priority-card">
+    <h3>优先跟进任务</h3>
+    <div class="priority-list"><div class="priority-item"><div class="priority-head"><span class="priority-title">产蛋严重下降紧急调查（HIGH）</span><span class="priority-badge">处理中</span></div><div class="priority-meta">农场 FARM-POULTRY-001 · 圈舍 BARN-P001 · 负责人 家禽-营养与健康主管</div><div class="priority-desc">检查饲料配方与品质；排查疾病(ND/IB/EDS)；检查光照程序；检测饮水质量。</div><div class="priority-trigger">触发原因：egg_production = 2991.0（阈值 4550.0）</div></div><div class="priority-item"><div class="priority-head"><span class="priority-title">产蛋下降常规调查（MEDIUM）</span><span class="priority-badge">处理中</span></div><div class="priority-meta">农场 FARM-POULTRY-001 · 圈舍 BARN-P001 · 负责人 家禽-营养与健康主管</div><div class="priority-desc">复核光照时长；检查饲料更换记录；观察鸡群应激状态。</div><div class="priority-trigger">触发原因：egg_production = 3301.0（阈值 4550.0）</div></div></div>
+  </div>
+
+  <div class="chart-row">
+    <div class="chart-card">
+      <h3>任务现在处于什么状态</h3>
+      <div class="pie-container">
+        <div class="pie"></div>
+        <div class="pie-legend"><div class="pie-item"><div class="pie-dot" style="background:#2f855a"></div><span>已关闭</span><span class="pie-count">8</span></div><div class="pie-item"><div class="pie-dot" style="background:#dd6b20"></div><span>处理中</span><span class="pie-count">2</span></div><div class="pie-item"><div class="pie-dot" style="background:#e53e3e"></div><span>待处理</span><span class="pie-count">0</span></div></div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3>问题严重程度</h3>
+      <div class="bar-chart"><div class="bar"><div class="bar-val">5</div><div class="bar-fill" style="height:160.0px;background:#1a6b5b"></div><div class="bar-label">高风险</div></div><div class="bar"><div class="bar-val">5</div><div class="bar-fill" style="height:160.0px;background:#dd6b20"></div><div class="bar-label">一般风险</div></div></div>
+    </div>
+  </div>
+
+  <div class="chart-row">
+    <div class="chart-card">
+      <h3>最常见的问题类型</h3>
+      <div class="bar-chart"><div class="bar"><div class="bar-val">10</div><div class="bar-fill" style="height:160.0px;background:#1a6b5b"></div><div class="bar-label">氨气过高</div></div></div>
+    </div>
+    <div class="chart-card">
+      <h3>这些数字怎么理解</h3>
+      <div class="explainer">
+        <table>
+          <tr><td>生成任务数</td><td><strong>10</strong> 个，表示系统认为需要跟进的异常事件数量。</td></tr>
+          <tr><td>闭环完成率</td><td><strong>80.0%</strong>，越高说明处置越完整。</td></tr>
+          <tr><td>未闭环任务</td><td><strong>2</strong> 个，表示现在仍需继续跟进。</td></tr>
+          <tr><td>影响范围</td><td>涉及 <strong>1</strong> 个农场、<strong>1</strong> 个圈舍。</td></tr>
+          <tr><td>最主要的问题</td><td><strong>氨气过高（10 次）</strong>。</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="page-tasks" class="page">
+  <div class="table-card">
+    <div class="table-header">
+      <h3>任务清单（<span id="task-count">10</span>）</h3>
+      <div class="table-tools"><input class="search-box" id="task-search" placeholder="搜索任务、圈舍、负责人..." oninput="filterTable('task')"></div>
+    </div>
+    <div style="overflow-x:auto"><table class="data-table" id="task-table"><thead id="task-thead"></thead><tbody id="task-tbody"></tbody></table></div>
+    <div class="pagination" id="task-pagination"></div>
+  </div>
+</div>
+
+<div id="page-feedback" class="page">
+  <div class="table-card">
+    <div class="table-header">
+      <h3>处置回写记录</h3>
+      <div class="table-tools"><input class="search-box" id="feedback-search" placeholder="搜索处置结果、操作人..." oninput="filterTable('feedback')"></div>
+    </div>
+    <div style="overflow-x:auto"><table class="data-table" id="feedback-table"><thead id="feedback-thead"></thead><tbody id="feedback-tbody"></tbody></table></div>
+    <div class="pagination" id="feedback-pagination"></div>
+  </div>
+</div>
+
+<div id="page-timeline" class="page">
+  <div class="table-card">
+    <div class="table-header">
+      <h3>状态流转日志（<span id="state-count">28</span> 条）</h3>
+      <div class="table-tools"><input class="search-box" id="state-search" placeholder="搜索状态、备注..." oninput="filterTable('state')"></div>
+    </div>
+    <div style="overflow-x:auto"><table class="data-table" id="state-table"><thead id="state-thead"></thead><tbody id="state-tbody"></tbody></table></div>
+    <div class="pagination" id="state-pagination"></div>
+  </div>
+</div>
+
+<div id="page-environment" class="page">
+  <div class="table-card">
+    <div class="table-header"><h3>环境数据</h3></div>
+    <div style="overflow-x:auto"><table class="data-table" id="env-table"><thead id="env-thead"></thead><tbody id="env-tbody"></tbody></table></div>
+    <div class="pagination" id="env-pagination"></div>
+  </div>
+</div>
+
+<div id="page-log" class="page">
+  <div class="table-card">
+    <div class="table-header"><h3>工作流执行日志</h3></div>
+    <div style="padding:16px 20px"><pre>[20260530_201154_672119] 启动: 家禽产蛋下降处置流程 v1.0.0
+[20260530_201154_672122] 节点 [trigger_egg] (trigger)
+[20260530_201154_672293]   触发 → 5 条 (阈值=4550.0)
+[20260530_201154_672298] 节点 [classify] (condition)
+[20260530_201154_672304]   分支 [SEVERE]: 0 条
+[20260530_201154_672306]   分支 [MODERATE]: 5 条
+[20260530_201154_672311] 节点 [task_severe] (task)
+[20260530_201154_672325]   任务 +5 (共 5 个) [TaskCenter增强模型]
+[20260530_201154_672329] 节点 [task_moderate] (task)
+[20260530_201154_672340]   任务 +5 (共 10 个) [TaskCenter增强模型]
+[20260530_201154_672347] 节点 [feedback] (writeback)
+[20260530_201154_672385]   回写 10 条 → 处理中 10, 已关闭 8 (闭环率: 80.0%)
+[20260530_201154_672392] 节点 [report] (report)</pre></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+var REPORT_TEMPLATE_MODE = document.documentElement.classList.contains('template-mode');
+var TASKS = REPORT_TEMPLATE_MODE ? [] : JSON.parse('[{"task_id": "TASK-0001", "workflow_run_id": "20260530_201154_672101", "date": "20240101", "farm_id": "FARM-POULTRY-001", "barn_id": "BARN-P001", "alert_type": "AMMONIA_HIGH", "severity": "HIGH", "title": "产蛋严重下降紧急调查（HIGH）", "assignee": "家禽-营养与健康主管", "suggestion": "检查饲料配方与品质；排查疾病(ND/IB/EDS)；检查光照程序；检测饮水质量。", "status": "CLOSED", "result": "已处置完成", "action_taken": "调整光照、检查饲料（demo回写）", "operator": "王五", "attachment_url": "", "created_at": "2026-05-30T20:11:54", "updated_at": "2026-05-30T20:11:54", "closed_at": "2026-05-30T20:11:54", "in_progress_at": "2026-05-30T20:11:54", "state_history": "[{\\"from\\": null, \\"to\\": \\"OPEN\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"system\\", \\"note\\": \\"任务自动创建\\"}, {\\"from\\": \\"OPEN\\", \\"to\\": \\"IN_PROGRESS\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"王五\\", \\"note\\": \\"开始处置\\"}, {\\"from\\": \\"IN_PROGRESS\\", \\"to\\": \\"CLOSED\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"王五\\", \\"note\\": \\"处置完成并关闭\\"}]", "source_data": "{\\"trigger_field\\": \\"egg_production\\", \\"trigger_value\\": 4316.0, \\"threshold\\": 4550.0}"}, {"task_id": "TASK-0002", "workflow_run_id": "20260530_201154_672101", "date": "20240104", "farm_id": "FARM-POULTRY-001", "barn_id": "BARN-P001", "alert_type": "AMMONIA_HIGH", "severity": "HIGH", "title": "产蛋严重下降紧急调查（HIGH）", "assignee": "家禽-营养与健康主管", "suggestion": "检查饲料配方与品质；排查疾病(ND/IB/EDS)；检查光照程序；检测饮水质量。", "status": "CLOSED", "result": "已处置完成", "action_taken": "检查饲料、调整光照（demo回写）", "operator": "张三", "attachment_url": "", "created_at": "2026-05-30T20:11:54", "updated_at": "2026-05-30T20:11:54", "closed_at": "2026-05-30T20:11:54", "in_progress_at": "2026-05-30T20:11:54", "state_history": "[{\\"from\\": null, \\"to\\": \\"OPEN\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"system\\", \\"note\\": \\"任务自动创建\\"}, {\\"from\\": \\"OPEN\\", \\"to\\": \\"IN_PROGRESS\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"张三\\", \\"note\\": \\"开始处置\\"}, {\\"from\\": \\"IN_PROGRESS\\", \\"to\\": \\"CLOSED\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"张三\\", \\"note\\": \\"处置完成并关闭\\"}]", "source_data": "{\\"trigger_field\\": \\"egg_production\\", \\"trigger_value\\": 4308.0, \\"threshold\\": 4550.0}"}, {"task_id": "TASK-0003", "workflow_run_id": "20260530_201154_672101", "date": "20240109", "farm_id": "FARM-POULTRY-001", "barn_id": "BARN-P001", "alert_type": "AMMONIA_HIGH", "severity": "HIGH", "title": "产蛋严重下降紧急调查（HIGH）", "assignee": "家禽-营养与健康主管", "suggestion": "检查饲料配方与品质；排查疾病(ND/IB/EDS)；检查光照程序；检测饮水质量。", "status": "IN_PROGRESS", "result": "现场确认中", "action_taken": "已到场确认（demo）", "operator": "王五", "attachment_url": "", "created_at": "2026-05-30T20:11:54", "updated_at": "2026-05-30T20:11:54", "closed_at": "", "in_progress_at": "2026-05-30T20:11:54", "state_history": "[{\\"from\\": null, \\"to\\": \\"OPEN\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"system\\", \\"note\\": \\"任务自动创建\\"}, {\\"from\\": \\"OPEN\\", \\"to\\": \\"IN_PROGRESS\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"王五\\", \\"note\\": \\"开始处置\\"}]", "source_data": "{\\"trigger_field\\": \\"egg_production\\", \\"trigger_value\\": 2991.0, \\"threshold\\": 4550.0}"}, {"task_id": "TASK-0004", "workflow_run_id": "20260530_201154_672101", "date": "20240121", "farm_id": "FARM-POULTRY-001", "barn_id": "BARN-P001", "alert_type": "AMMONIA_HIGH", "severity": "HIGH", "title": "产蛋严重下降紧急调查（HIGH）", "assignee": "家禽-营养与健康主管", "suggestion": "检查饲料配方与品质；排查疾病(ND/IB/EDS)；检查光照程序；检测饮水质量。", "status": "CLOSED", "result": "已处置完成", "action_taken": "检查饲料、水质检测（demo回写）", "operator": "张三", "attachment_url": "", "created_at": "2026-05-30T20:11:54", "updated_at": "2026-05-30T20:11:54", "closed_at": "2026-05-30T20:11:54", "in_progress_at": "2026-05-30T20:11:54", "state_history": "[{\\"from\\": null, \\"to\\": \\"OPEN\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"system\\", \\"note\\": \\"任务自动创建\\"}, {\\"from\\": \\"OPEN\\", \\"to\\": \\"IN_PROGRESS\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"张三\\", \\"note\\": \\"开始处置\\"}, {\\"from\\": \\"IN_PROGRESS\\", \\"to\\": \\"CLOSED\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"张三\\", \\"note\\": \\"处置完成并关闭\\"}]", "source_data": "{\\"trigger_field\\": \\"egg_production\\", \\"trigger_value\\": 3301.0, \\"threshold\\": 4550.0}"}, {"task_id": "TASK-0005", "workflow_run_id": "20260530_201154_672101", "date": "20240124", "farm_id": "FARM-POULTRY-001", "barn_id": "BARN-P001", "alert_type": "AMMONIA_HIGH", "severity": "HIGH", "title": "产蛋严重下降紧急调查（HIGH）", "assignee": "家禽-营养与健康主管", "suggestion": "检查饲料配方与品质；排查疾病(ND/IB/EDS)；检查光照程序；检测饮水质量。", "status": "CLOSED", "result": "已处置完成", "action_taken": "检查饲料、调整光照（demo回写）", "operator": "张三", "attachment_url": "", "created_at": "2026-05-30T20:11:54", "updated_at": "2026-05-30T20:11:54", "closed_at": "2026-05-30T20:11:54", "in_progress_at": "2026-05-30T20:11:54", "state_history": "[{\\"from\\": null, \\"to\\": \\"OPEN\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"system\\", \\"note\\": \\"任务自动创建\\"}, {\\"from\\": \\"OPEN\\", \\"to\\": \\"IN_PROGRESS\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"张三\\", \\"note\\": \\"开始处置\\"}, {\\"from\\": \\"IN_PROGRESS\\", \\"to\\": \\"CLOSED\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"张三\\", \\"note\\": \\"处置完成并关闭\\"}]", "source_data": "{\\"trigger_field\\": \\"egg_production\\", \\"trigger_value\\": 3664.0, \\"threshold\\": 4550.0}"}, {"task_id": "TASK-0006", "workflow_run_id": "20260530_201154_672101", "date": "20240101", "farm_id": "FARM-POULTRY-001", "barn_id": "BARN-P001", "alert_type": "AMMONIA_HIGH", "severity": "MEDIUM", "title": "产蛋下降常规调查（MEDIUM）", "assignee": "家禽-营养与健康主管", "suggestion": "复核光照时长；检查饲料更换记录；观察鸡群应激状态。", "status": "CLOSED", "result": "已处置完成", "action_taken": "水质检测、检查饲料（demo回写）", "operator": "张三", "attachment_url": "", "created_at": "2026-05-30T20:11:54", "updated_at": "2026-05-30T20:11:54", "closed_at": "2026-05-30T20:11:54", "in_progress_at": "2026-05-30T20:11:54", "state_history": "[{\\"from\\": null, \\"to\\": \\"OPEN\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"system\\", \\"note\\": \\"任务自动创建\\"}, {\\"from\\": \\"OPEN\\", \\"to\\": \\"IN_PROGRESS\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"张三\\", \\"note\\": \\"开始处置\\"}, {\\"from\\": \\"IN_PROGRESS\\", \\"to\\": \\"CLOSED\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"张三\\", \\"note\\": \\"处置完成并关闭\\"}]", "source_data": "{\\"trigger_field\\": \\"egg_production\\", \\"trigger_value\\": 4316.0, \\"threshold\\": 4550.0}"}, {"task_id": "TASK-0007", "workflow_run_id": "20260530_201154_672101", "date": "20240104", "farm_id": "FARM-POULTRY-001", "barn_id": "BARN-P001", "alert_type": "AMMONIA_HIGH", "severity": "MEDIUM", "title": "产蛋下降常规调查（MEDIUM）", "assignee": "家禽-营养与健康主管", "suggestion": "复核光照时长；检查饲料更换记录；观察鸡群应激状态。", "status": "CLOSED", "result": "已处置完成", "action_taken": "检查饲料、水质检测（demo回写）", "operator": "李四", "attachment_url": "", "created_at": "2026-05-30T20:11:54", "updated_at": "2026-05-30T20:11:54", "closed_at": "2026-05-30T20:11:54", "in_progress_at": "2026-05-30T20:11:54", "state_history": "[{\\"from\\": null, \\"to\\": \\"OPEN\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"system\\", \\"note\\": \\"任务自动创建\\"}, {\\"from\\": \\"OPEN\\", \\"to\\": \\"IN_PROGRESS\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"李四\\", \\"note\\": \\"开始处置\\"}, {\\"from\\": \\"IN_PROGRESS\\", \\"to\\": \\"CLOSED\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"李四\\", \\"note\\": \\"处置完成并关闭\\"}]", "source_data": "{\\"trigger_field\\": \\"egg_production\\", \\"trigger_value\\": 4308.0, \\"threshold\\": 4550.0}"}, {"task_id": "TASK-0008", "workflow_run_id": "20260530_201154_672101", "date": "20240109", "farm_id": "FARM-POULTRY-001", "barn_id": "BARN-P001", "alert_type": "AMMONIA_HIGH", "severity": "MEDIUM", "title": "产蛋下降常规调查（MEDIUM）", "assignee": "家禽-营养与健康主管", "suggestion": "复核光照时长；检查饲料更换记录；观察鸡群应激状态。", "status": "CLOSED", "result": "已处置完成", "action_taken": "调整光照、检查饲料（demo回写）", "operator": "王五", "attachment_url": "", "created_at": "2026-05-30T20:11:54", "updated_at": "2026-05-30T20:11:54", "closed_at": "2026-05-30T20:11:54", "in_progress_at": "2026-05-30T20:11:54", "state_history": "[{\\"from\\": null, \\"to\\": \\"OPEN\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"system\\", \\"note\\": \\"任务自动创建\\"}, {\\"from\\": \\"OPEN\\", \\"to\\": \\"IN_PROGRESS\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"王五\\", \\"note\\": \\"开始处置\\"}, {\\"from\\": \\"IN_PROGRESS\\", \\"to\\": \\"CLOSED\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"王五\\", \\"note\\": \\"处置完成并关闭\\"}]", "source_data": "{\\"trigger_field\\": \\"egg_production\\", \\"trigger_value\\": 2991.0, \\"threshold\\": 4550.0}"}, {"task_id": "TASK-0009", "workflow_run_id": "20260530_201154_672101", "date": "20240121", "farm_id": "FARM-POULTRY-001", "barn_id": "BARN-P001", "alert_type": "AMMONIA_HIGH", "severity": "MEDIUM", "title": "产蛋下降常规调查（MEDIUM）", "assignee": "家禽-营养与健康主管", "suggestion": "复核光照时长；检查饲料更换记录；观察鸡群应激状态。", "status": "IN_PROGRESS", "result": "现场确认中", "action_taken": "已到场确认（demo）", "operator": "张三", "attachment_url": "", "created_at": "2026-05-30T20:11:54", "updated_at": "2026-05-30T20:11:54", "closed_at": "", "in_progress_at": "2026-05-30T20:11:54", "state_history": "[{\\"from\\": null, \\"to\\": \\"OPEN\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"system\\", \\"note\\": \\"任务自动创建\\"}, {\\"from\\": \\"OPEN\\", \\"to\\": \\"IN_PROGRESS\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"张三\\", \\"note\\": \\"开始处置\\"}]", "source_data": "{\\"trigger_field\\": \\"egg_production\\", \\"trigger_value\\": 3301.0, \\"threshold\\": 4550.0}"}, {"task_id": "TASK-0010", "workflow_run_id": "20260530_201154_672101", "date": "20240124", "farm_id": "FARM-POULTRY-001", "barn_id": "BARN-P001", "alert_type": "AMMONIA_HIGH", "severity": "MEDIUM", "title": "产蛋下降常规调查（MEDIUM）", "assignee": "家禽-营养与健康主管", "suggestion": "复核光照时长；检查饲料更换记录；观察鸡群应激状态。", "status": "CLOSED", "result": "已处置完成", "action_taken": "水质检测、检查饲料（demo回写）", "operator": "李四", "attachment_url": "", "created_at": "2026-05-30T20:11:54", "updated_at": "2026-05-30T20:11:54", "closed_at": "2026-05-30T20:11:54", "in_progress_at": "2026-05-30T20:11:54", "state_history": "[{\\"from\\": null, \\"to\\": \\"OPEN\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"system\\", \\"note\\": \\"任务自动创建\\"}, {\\"from\\": \\"OPEN\\", \\"to\\": \\"IN_PROGRESS\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"李四\\", \\"note\\": \\"开始处置\\"}, {\\"from\\": \\"IN_PROGRESS\\", \\"to\\": \\"CLOSED\\", \\"timestamp\\": \\"2026-05-30T20:11:54\\", \\"operator\\": \\"李四\\", \\"note\\": \\"处置完成并关闭\\"}]", "source_data": "{\\"trigger_field\\": \\"egg_production\\", \\"trigger_value\\": 3664.0, \\"threshold\\": 4550.0}"}]');
+var STATE_HISTORY = REPORT_TEMPLATE_MODE ? [] : JSON.parse('[{"task_id": "TASK-0001", "from": null, "to": "OPEN", "timestamp": "2026-05-30T20:11:54", "operator": "system", "note": "任务自动创建"}, {"task_id": "TASK-0001", "from": "OPEN", "to": "IN_PROGRESS", "timestamp": "2026-05-30T20:11:54", "operator": "王五", "note": "开始处置"}, {"task_id": "TASK-0001", "from": "IN_PROGRESS", "to": "CLOSED", "timestamp": "2026-05-30T20:11:54", "operator": "王五", "note": "处置完成并关闭"}, {"task_id": "TASK-0002", "from": null, "to": "OPEN", "timestamp": "2026-05-30T20:11:54", "operator": "system", "note": "任务自动创建"}, {"task_id": "TASK-0002", "from": "OPEN", "to": "IN_PROGRESS", "timestamp": "2026-05-30T20:11:54", "operator": "张三", "note": "开始处置"}, {"task_id": "TASK-0002", "from": "IN_PROGRESS", "to": "CLOSED", "timestamp": "2026-05-30T20:11:54", "operator": "张三", "note": "处置完成并关闭"}, {"task_id": "TASK-0003", "from": null, "to": "OPEN", "timestamp": "2026-05-30T20:11:54", "operator": "system", "note": "任务自动创建"}, {"task_id": "TASK-0003", "from": "OPEN", "to": "IN_PROGRESS", "timestamp": "2026-05-30T20:11:54", "operator": "王五", "note": "开始处置"}, {"task_id": "TASK-0004", "from": null, "to": "OPEN", "timestamp": "2026-05-30T20:11:54", "operator": "system", "note": "任务自动创建"}, {"task_id": "TASK-0004", "from": "OPEN", "to": "IN_PROGRESS", "timestamp": "2026-05-30T20:11:54", "operator": "张三", "note": "开始处置"}, {"task_id": "TASK-0004", "from": "IN_PROGRESS", "to": "CLOSED", "timestamp": "2026-05-30T20:11:54", "operator": "张三", "note": "处置完成并关闭"}, {"task_id": "TASK-0005", "from": null, "to": "OPEN", "timestamp": "2026-05-30T20:11:54", "operator": "system", "note": "任务自动创建"}, {"task_id": "TASK-0005", "from": "OPEN", "to": "IN_PROGRESS", "timestamp": "2026-05-30T20:11:54", "operator": "张三", "note": "开始处置"}, {"task_id": "TASK-0005", "from": "IN_PROGRESS", "to": "CLOSED", "timestamp": "2026-05-30T20:11:54", "operator": "张三", "note": "处置完成并关闭"}, {"task_id": "TASK-0006", "from": null, "to": "OPEN", "timestamp": "2026-05-30T20:11:54", "operator": "system", "note": "任务自动创建"}, {"task_id": "TASK-0006", "from": "OPEN", "to": "IN_PROGRESS", "timestamp": "2026-05-30T20:11:54", "operator": "张三", "note": "开始处置"}, {"task_id": "TASK-0006", "from": "IN_PROGRESS", "to": "CLOSED", "timestamp": "2026-05-30T20:11:54", "operator": "张三", "note": "处置完成并关闭"}, {"task_id": "TASK-0007", "from": null, "to": "OPEN", "timestamp": "2026-05-30T20:11:54", "operator": "system", "note": "任务自动创建"}, {"task_id": "TASK-0007", "from": "OPEN", "to": "IN_PROGRESS", "timestamp": "2026-05-30T20:11:54", "operator": "李四", "note": "开始处置"}, {"task_id": "TASK-0007", "from": "IN_PROGRESS", "to": "CLOSED", "timestamp": "2026-05-30T20:11:54", "operator": "李四", "note": "处置完成并关闭"}, {"task_id": "TASK-0008", "from": null, "to": "OPEN", "timestamp": "2026-05-30T20:11:54", "operator": "system", "note": "任务自动创建"}, {"task_id": "TASK-0008", "from": "OPEN", "to": "IN_PROGRESS", "timestamp": "2026-05-30T20:11:54", "operator": "王五", "note": "开始处置"}, {"task_id": "TASK-0008", "from": "IN_PROGRESS", "to": "CLOSED", "timestamp": "2026-05-30T20:11:54", "operator": "王五", "note": "处置完成并关闭"}, {"task_id": "TASK-0009", "from": null, "to": "OPEN", "timestamp": "2026-05-30T20:11:54", "operator": "system", "note": "任务自动创建"}, {"task_id": "TASK-0009", "from": "OPEN", "to": "IN_PROGRESS", "timestamp": "2026-05-30T20:11:54", "operator": "张三", "note": "开始处置"}, {"task_id": "TASK-0010", "from": null, "to": "OPEN", "timestamp": "2026-05-30T20:11:54", "operator": "system", "note": "任务自动创建"}, {"task_id": "TASK-0010", "from": "OPEN", "to": "IN_PROGRESS", "timestamp": "2026-05-30T20:11:54", "operator": "李四", "note": "开始处置"}, {"task_id": "TASK-0010", "from": "IN_PROGRESS", "to": "CLOSED", "timestamp": "2026-05-30T20:11:54", "operator": "李四", "note": "处置完成并关闭"}]');
+var ENV_ROWS = REPORT_TEMPLATE_MODE ? [] : JSON.parse('[{"date": "20240101", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-4.51", "rh_out_pct": "79.11", "wind_out_m_s": "1.03", "rain_mm": "0.0", "temp_in_c": "-0.4", "rh_in_pct": "75.95", "ammonia_ppm": "16.34", "heat_index_proxy": "7.19"}, {"date": "20240102", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-3.21", "rh_out_pct": "62.89", "wind_out_m_s": "2.9", "rain_mm": "0.0", "temp_in_c": "-0.52", "rh_in_pct": "54.8", "ammonia_ppm": "9.8", "heat_index_proxy": "4.96"}, {"date": "20240103", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-3.09", "rh_out_pct": "57.5", "wind_out_m_s": "2.81", "rain_mm": "0.0", "temp_in_c": "2.1", "rh_in_pct": "55.44", "ammonia_ppm": "11.83", "heat_index_proxy": "7.64"}, {"date": "20240104", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-2.18", "rh_out_pct": "60.14", "wind_out_m_s": "2.71", "rain_mm": "0.0", "temp_in_c": "2.79", "rh_in_pct": "58.99", "ammonia_ppm": "", "heat_index_proxy": "8.69"}, {"date": "20240105", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-2.93", "rh_out_pct": "58.27", "wind_out_m_s": "1.77", "rain_mm": "0.0", "temp_in_c": "3.17", "rh_in_pct": "68.79", "ammonia_ppm": "13.24", "heat_index_proxy": "10.05"}, {"date": "20240106", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-5.14", "rh_out_pct": "48.22", "wind_out_m_s": "3.95", "rain_mm": "0.0", "temp_in_c": "0.23", "rh_in_pct": "55.76", "ammonia_ppm": "9.51", "heat_index_proxy": "5.8"}, {"date": "20240107", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-7.84", "rh_out_pct": "53.43", "wind_out_m_s": "2.12", "rain_mm": "0.0", "temp_in_c": "-4.85", "rh_in_pct": "46.42", "ammonia_ppm": "", "heat_index_proxy": "-0.21"}, {"date": "20240108", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-5.32", "rh_out_pct": "68.54", "wind_out_m_s": "0.67", "rain_mm": "0.0", "temp_in_c": "-1.62", "rh_in_pct": "64.33", "ammonia_ppm": "16.65", "heat_index_proxy": "4.81"}, {"date": "20240109", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-2.15", "rh_out_pct": "53.53", "wind_out_m_s": "1.76", "rain_mm": "0.16", "temp_in_c": "1.49", "rh_in_pct": "", "ammonia_ppm": "13.61", "heat_index_proxy": ""}, {"date": "20240110", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-4.59", "rh_out_pct": "64.96", "wind_out_m_s": "2.09", "rain_mm": "0.0", "temp_in_c": "1.33", "rh_in_pct": "71.85", "ammonia_ppm": "10.14", "heat_index_proxy": "8.52"}, {"date": "20240111", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-0.45", "rh_out_pct": "58.53", "wind_out_m_s": "2.14", "rain_mm": "0.0", "temp_in_c": "3.78", "rh_in_pct": "67.95", "ammonia_ppm": "43.34", "heat_index_proxy": "10.57"}, {"date": "20240112", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-0.94", "rh_out_pct": "57.77", "wind_out_m_s": "1.22", "rain_mm": "0.0", "temp_in_c": "2.93", "rh_in_pct": "56.07", "ammonia_ppm": "10.85", "heat_index_proxy": "8.53"}, {"date": "20240113", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-3.06", "rh_out_pct": "71.89", "wind_out_m_s": "1.66", "rain_mm": "0.0", "temp_in_c": "0.48", "rh_in_pct": "84.9", "ammonia_ppm": "", "heat_index_proxy": "8.97"}, {"date": "20240114", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-3.85", "rh_out_pct": "38.9", "wind_out_m_s": "3.06", "rain_mm": "0.0", "temp_in_c": "1.74", "rh_in_pct": "67.72", "ammonia_ppm": "6.78", "heat_index_proxy": "5.52"}, {"date": "20240115", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-5.02", "rh_out_pct": "50.32", "wind_out_m_s": "1.84", "rain_mm": "0.0", "temp_in_c": "2.09", "rh_in_pct": "44.87", "ammonia_ppm": "11.15", "heat_index_proxy": "6.57"}, {"date": "20240116", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-3.62", "rh_out_pct": "73.27", "wind_out_m_s": "1.57", "rain_mm": "0.07", "temp_in_c": "", "rh_in_pct": "74.69", "ammonia_ppm": "16.74", "heat_index_proxy": "8.14"}, {"date": "20240117", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-1.79", "rh_out_pct": "81.27", "wind_out_m_s": "0.72", "rain_mm": "0.55", "temp_in_c": "2.07", "rh_in_pct": "94.75", "ammonia_ppm": "16.4", "heat_index_proxy": "11.54"}, {"date": "20240118", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-3.16", "rh_out_pct": "57.01", "wind_out_m_s": "1.65", "rain_mm": "0.01", "temp_in_c": "0.48", "rh_in_pct": "62.47", "ammonia_ppm": "12.62", "heat_index_proxy": "6.72"}, {"date": "20240119", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-4.95", "rh_out_pct": "58.47", "wind_out_m_s": "1.01", "rain_mm": "0.25", "temp_in_c": "-1.51", "rh_in_pct": "71.03", "ammonia_ppm": "", "heat_index_proxy": "-55.9"}, {"date": "20240120", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-6.17", "rh_out_pct": "61.22", "wind_out_m_s": "1.71", "rain_mm": "0.5", "temp_in_c": "-0.71", "rh_in_pct": "61.36", "ammonia_ppm": "13.78", "heat_index_proxy": "5.42"}, {"date": "20240121", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-10.72", "rh_out_pct": "38.29", "wind_out_m_s": "5.52", "rain_mm": "0.0", "temp_in_c": "-6.22", "rh_in_pct": "38.83", "ammonia_ppm": "6.55", "heat_index_proxy": "-2.34"}, {"date": "20240122", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-10.7", "rh_out_pct": "41.57", "wind_out_m_s": "4.56", "rain_mm": "0.0", "temp_in_c": "-5.88", "rh_in_pct": "43.78", "ammonia_ppm": "8.5", "heat_index_proxy": "-1.5"}, {"date": "20240123", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-8.33", "rh_out_pct": "42.86", "wind_out_m_s": "5.66", "rain_mm": "0.0", "temp_in_c": "-5.9", "rh_in_pct": "43.15", "ammonia_ppm": "5.91", "heat_index_proxy": "-1.58"}, {"date": "20240124", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-4.64", "rh_out_pct": "49.72", "wind_out_m_s": "3.24", "rain_mm": "0.0", "temp_in_c": "-0.16", "rh_in_pct": "62.99", "ammonia_ppm": "7.7", "heat_index_proxy": "6.14"}, {"date": "20240125", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-3.6", "rh_out_pct": "41.78", "wind_out_m_s": "3.55", "rain_mm": "0.0", "temp_in_c": "-0.98", "rh_in_pct": "53.92", "ammonia_ppm": "8.66", "heat_index_proxy": "4.41"}, {"date": "20240126", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-3.61", "rh_out_pct": "41.43", "wind_out_m_s": "3.26", "rain_mm": "0.0", "temp_in_c": "-1.15", "rh_in_pct": "42.59", "ammonia_ppm": "7.6", "heat_index_proxy": "3.1"}, {"date": "20240127", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-4.86", "rh_out_pct": "46.82", "wind_out_m_s": "2.93", "rain_mm": "0.0", "temp_in_c": "", "rh_in_pct": "46.91", "ammonia_ppm": "10.95", "heat_index_proxy": "5.46"}, {"date": "20240128", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-3.45", "rh_out_pct": "49.32", "wind_out_m_s": "2.39", "rain_mm": "0.0", "temp_in_c": "0.69", "rh_in_pct": "46.39", "ammonia_ppm": "12.01", "heat_index_proxy": "35.33"}, {"date": "20240129", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-4.28", "rh_out_pct": "60.49", "wind_out_m_s": "2.38", "rain_mm": "0.0", "temp_in_c": "", "rh_in_pct": "75.49", "ammonia_ppm": "15.79", "heat_index_proxy": "7.07"}, {"date": "20240130", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-5.17", "rh_out_pct": "81.03", "wind_out_m_s": "1.1", "rain_mm": "0.0", "temp_in_c": "-2.03", "rh_in_pct": "77.71", "ammonia_ppm": "12.39", "heat_index_proxy": "5.74"}, {"date": "20240131", "farm_id": "FARM-001", "barn_id": "BARN-001", "temp_out_c": "-5.07", "rh_out_pct": "54.23", "wind_out_m_s": "2.14", "rain_mm": "0.0", "temp_in_c": "-0.94", "rh_in_pct": "55.87", "ammonia_ppm": "13.7", "heat_index_proxy": "4.65"}, {"date": "20240101", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-4.51", "rh_out_pct": "79.11", "wind_out_m_s": "1.03", "rain_mm": "0.0", "temp_in_c": "-0.23", "rh_in_pct": "80.93", "ammonia_ppm": "16.41", "heat_index_proxy": "7.86"}, {"date": "20240102", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-3.21", "rh_out_pct": "62.89", "wind_out_m_s": "2.9", "rain_mm": "0.0", "temp_in_c": "-0.37", "rh_in_pct": "6861.13", "ammonia_ppm": "10.19", "heat_index_proxy": "6.5"}, {"date": "20240103", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-3.09", "rh_out_pct": "57.5", "wind_out_m_s": "2.81", "rain_mm": "0.0", "temp_in_c": "0.24", "rh_in_pct": "63.18", "ammonia_ppm": "9.41", "heat_index_proxy": "6.56"}, {"date": "20240104", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-2.18", "rh_out_pct": "60.14", "wind_out_m_s": "2.71", "rain_mm": "0.0", "temp_in_c": "2.67", "rh_in_pct": "62.23", "ammonia_ppm": "11.83", "heat_index_proxy": ""}, {"date": "20240105", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-2.93", "rh_out_pct": "58.27", "wind_out_m_s": "1.77", "rain_mm": "0.0", "temp_in_c": "1.52", "rh_in_pct": "60.41", "ammonia_ppm": "11.39", "heat_index_proxy": "7.56"}, {"date": "20240106", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-5.14", "rh_out_pct": "48.22", "wind_out_m_s": "3.95", "rain_mm": "0.0", "temp_in_c": "-2.52", "rh_in_pct": "66.36", "ammonia_ppm": "8.15", "heat_index_proxy": "4.12"}, {"date": "20240107", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-7.84", "rh_out_pct": "53.43", "wind_out_m_s": "2.12", "rain_mm": "0.0", "temp_in_c": "-1.19", "rh_in_pct": "64.69", "ammonia_ppm": "10.64", "heat_index_proxy": "5.28"}, {"date": "20240108", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-5.32", "rh_out_pct": "68.54", "wind_out_m_s": "0.67", "rain_mm": "0.0", "temp_in_c": "0.4", "rh_in_pct": "72.23", "ammonia_ppm": "17.22", "heat_index_proxy": "7.63"}, {"date": "20240109", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-2.15", "rh_out_pct": "53.53", "wind_out_m_s": "1.76", "rain_mm": "0.16", "temp_in_c": "", "rh_in_pct": "45.49", "ammonia_ppm": "11.13", "heat_index_proxy": "7.42"}, {"date": "20240110", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-4.59", "rh_out_pct": "64.96", "wind_out_m_s": "2.09", "rain_mm": "0.0", "temp_in_c": "-0.21", "rh_in_pct": "69.89", "ammonia_ppm": "13.28", "heat_index_proxy": "6.78"}, {"date": "20240111", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-0.45", "rh_out_pct": "58.53", "wind_out_m_s": "2.14", "rain_mm": "0.0", "temp_in_c": "2.16", "rh_in_pct": "53.52", "ammonia_ppm": "12.95", "heat_index_proxy": "7.52"}, {"date": "20240112", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-0.94", "rh_out_pct": "57.77", "wind_out_m_s": "1.22", "rain_mm": "0.0", "temp_in_c": "4.29", "rh_in_pct": "56.27", "ammonia_ppm": "10.2", "heat_index_proxy": "9.92"}, {"date": "20240113", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-3.06", "rh_out_pct": "71.89", "wind_out_m_s": "1.66", "rain_mm": "0.0", "temp_in_c": "2.09", "rh_in_pct": "74.87", "ammonia_ppm": "12.22", "heat_index_proxy": "9.58"}, {"date": "20240114", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-3.85", "rh_out_pct": "38.9", "wind_out_m_s": "3.06", "rain_mm": "0.0", "temp_in_c": "2.26", "rh_in_pct": "49.56", "ammonia_ppm": "8.25", "heat_index_proxy": "7.22"}, {"date": "20240115", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-5.02", "rh_out_pct": "50.32", "wind_out_m_s": "1.84", "rain_mm": "0.0", "temp_in_c": "0.41", "rh_in_pct": "54.22", "ammonia_ppm": "1433.57", "heat_index_proxy": ""}, {"date": "20240116", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-3.62", "rh_out_pct": "73.27", "wind_out_m_s": "1.57", "rain_mm": "0.07", "temp_in_c": "2.59", "rh_in_pct": "67.3", "ammonia_ppm": "12.65", "heat_index_proxy": "9.32"}, {"date": "20240117", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-1.79", "rh_out_pct": "81.27", "wind_out_m_s": "0.72", "rain_mm": "0.55", "temp_in_c": "4.45", "rh_in_pct": "81.2", "ammonia_ppm": "13.99", "heat_index_proxy": "12.57"}, {"date": "20240118", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-3.16", "rh_out_pct": "57.01", "wind_out_m_s": "1.65", "rain_mm": "0.01", "temp_in_c": "0.79", "rh_in_pct": "58.21", "ammonia_ppm": "14.24", "heat_index_proxy": ""}, {"date": "20240119", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-4.95", "rh_out_pct": "58.47", "wind_out_m_s": "1.01", "rain_mm": "0.25", "temp_in_c": "-2.18", "rh_in_pct": "73.33", "ammonia_ppm": "13.72", "heat_index_proxy": "5.15"}, {"date": "20240120", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-6.17", "rh_out_pct": "61.22", "wind_out_m_s": "1.71", "rain_mm": "0.5", "temp_in_c": "29.89", "rh_in_pct": "72.18", "ammonia_ppm": "16.9", "heat_index_proxy": "7.11"}, {"date": "20240121", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-10.72", "rh_out_pct": "38.29", "wind_out_m_s": "5.52", "rain_mm": "0.0", "temp_in_c": "-8.18", "rh_in_pct": "41.69", "ammonia_ppm": "6.44", "heat_index_proxy": "-4.01"}, {"date": "20240122", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-10.7", "rh_out_pct": "41.57", "wind_out_m_s": "4.56", "rain_mm": "0.0", "temp_in_c": "-6.69", "rh_in_pct": "40.71", "ammonia_ppm": "4.44", "heat_index_proxy": "-2.62"}, {"date": "20240123", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-8.33", "rh_out_pct": "42.86", "wind_out_m_s": "5.66", "rain_mm": "0.0", "temp_in_c": "-2.76", "rh_in_pct": "49.29", "ammonia_ppm": "5.88", "heat_index_proxy": "2.17"}, {"date": "20240124", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-4.64", "rh_out_pct": "49.72", "wind_out_m_s": "3.24", "rain_mm": "0.0", "temp_in_c": "-0.29", "rh_in_pct": "56.86", "ammonia_ppm": "9.27", "heat_index_proxy": "5.39"}, {"date": "20240125", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-3.6", "rh_out_pct": "41.78", "wind_out_m_s": "3.55", "rain_mm": "0.0", "temp_in_c": "-0.91", "rh_in_pct": "46.26", "ammonia_ppm": "9.84", "heat_index_proxy": "3.72"}, {"date": "20240126", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-3.61", "rh_out_pct": "41.43", "wind_out_m_s": "3.26", "rain_mm": "0.0", "temp_in_c": "0.03", "rh_in_pct": "31.93", "ammonia_ppm": "6.98", "heat_index_proxy": "3.22"}, {"date": "20240127", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-4.86", "rh_out_pct": "46.82", "wind_out_m_s": "2.93", "rain_mm": "0.0", "temp_in_c": "-0.86", "rh_in_pct": "43.46", "ammonia_ppm": "11.59", "heat_index_proxy": "3.48"}, {"date": "20240128", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-3.45", "rh_out_pct": "49.32", "wind_out_m_s": "2.39", "rain_mm": "0.0", "temp_in_c": "-0.66", "rh_in_pct": "54.69", "ammonia_ppm": "13.08", "heat_index_proxy": "4.81"}, {"date": "20240129", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-4.28", "rh_out_pct": "60.49", "wind_out_m_s": "2.38", "rain_mm": "0.0", "temp_in_c": "-1.68", "rh_in_pct": "51.27", "ammonia_ppm": "10.62", "heat_index_proxy": "3.44"}, {"date": "20240130", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-5.17", "rh_out_pct": "81.03", "wind_out_m_s": "1.1", "rain_mm": "0.0", "temp_in_c": "-0.94", "rh_in_pct": "78.7", "ammonia_ppm": "15.55", "heat_index_proxy": "6.93"}, {"date": "20240131", "farm_id": "FARM-001", "barn_id": "BARN-002", "temp_out_c": "-5.07", "rh_out_pct": "54.23", "wind_out_m_s": "2.14", "rain_mm": "0.0", "temp_in_c": "-2.05", "rh_in_pct": "61.24", "ammonia_ppm": "11.8", "heat_index_proxy": "4.08"}, {"date": "20240101", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-4.51", "rh_out_pct": "79.11", "wind_out_m_s": "1.03", "rain_mm": "0.0", "temp_in_c": "-0.49", "rh_in_pct": "79.33", "ammonia_ppm": "14.65", "heat_index_proxy": "7.44"}, {"date": "20240102", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-3.21", "rh_out_pct": "62.89", "wind_out_m_s": "2.9", "rain_mm": "0.0", "temp_in_c": "3.86", "rh_in_pct": "75.25", "ammonia_ppm": "12.09", "heat_index_proxy": ""}, {"date": "20240103", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-3.09", "rh_out_pct": "57.5", "wind_out_m_s": "2.81", "rain_mm": "0.0", "temp_in_c": "3.2", "rh_in_pct": "", "ammonia_ppm": "10.55", "heat_index_proxy": "40.02"}, {"date": "20240104", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-2.18", "rh_out_pct": "60.14", "wind_out_m_s": "2.71", "rain_mm": "0.0", "temp_in_c": "3.65", "rh_in_pct": "-637.9", "ammonia_ppm": "8.99", "heat_index_proxy": "10.03"}, {"date": "20240105", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-2.93", "rh_out_pct": "58.27", "wind_out_m_s": "1.77", "rain_mm": "0.0", "temp_in_c": "0.49", "rh_in_pct": "59.6", "ammonia_ppm": "9.74", "heat_index_proxy": "6.45"}, {"date": "20240106", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-5.14", "rh_out_pct": "48.22", "wind_out_m_s": "3.95", "rain_mm": "0.0", "temp_in_c": "-2.47", "rh_in_pct": "51.09", "ammonia_ppm": "6.52", "heat_index_proxy": "2.64"}, {"date": "20240107", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-7.84", "rh_out_pct": "53.43", "wind_out_m_s": "2.12", "rain_mm": "0.0", "temp_in_c": "-2.37", "rh_in_pct": "63.53", "ammonia_ppm": "10.54", "heat_index_proxy": "3.98"}, {"date": "20240108", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-5.32", "rh_out_pct": "68.54", "wind_out_m_s": "0.67", "rain_mm": "0.0", "temp_in_c": "1.18", "rh_in_pct": "784.1", "ammonia_ppm": "16.87", "heat_index_proxy": "9.02"}, {"date": "20240109", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-2.15", "rh_out_pct": "53.53", "wind_out_m_s": "1.76", "rain_mm": "0.16", "temp_in_c": "0.87", "rh_in_pct": "52.5", "ammonia_ppm": "9.53", "heat_index_proxy": "6.11"}, {"date": "20240110", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-4.59", "rh_out_pct": "64.96", "wind_out_m_s": "2.09", "rain_mm": "0.0", "temp_in_c": "-1.37", "rh_in_pct": "61.89", "ammonia_ppm": "8.27", "heat_index_proxy": "4.82"}, {"date": "20240111", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-0.45", "rh_out_pct": "58.53", "wind_out_m_s": "2.14", "rain_mm": "0.0", "temp_in_c": "2.48", "rh_in_pct": "54.73", "ammonia_ppm": "7.47", "heat_index_proxy": "7.95"}, {"date": "20240112", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-0.94", "rh_out_pct": "57.77", "wind_out_m_s": "1.22", "rain_mm": "0.0", "temp_in_c": "3.52", "rh_in_pct": "59.68", "ammonia_ppm": "14.24", "heat_index_proxy": "9.49"}, {"date": "20240113", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-3.06", "rh_out_pct": "71.89", "wind_out_m_s": "1.66", "rain_mm": "0.0", "temp_in_c": "-0.35", "rh_in_pct": "82.18", "ammonia_ppm": "15.14", "heat_index_proxy": "7.86"}, {"date": "20240114", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-3.85", "rh_out_pct": "38.9", "wind_out_m_s": "3.06", "rain_mm": "0.0", "temp_in_c": "2.83", "rh_in_pct": "33.8", "ammonia_ppm": "4.12", "heat_index_proxy": "6.21"}, {"date": "20240115", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-5.02", "rh_out_pct": "50.32", "wind_out_m_s": "1.84", "rain_mm": "0.0", "temp_in_c": "-0.5", "rh_in_pct": "57.75", "ammonia_ppm": "9.02", "heat_index_proxy": "5.28"}, {"date": "20240116", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-3.62", "rh_out_pct": "73.27", "wind_out_m_s": "1.57", "rain_mm": "0.07", "temp_in_c": "0.1", "rh_in_pct": "", "ammonia_ppm": "11.47", "heat_index_proxy": "8.17"}, {"date": "20240117", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-1.79", "rh_out_pct": "81.27", "wind_out_m_s": "0.72", "rain_mm": "0.55", "temp_in_c": "4.79", "rh_in_pct": "85.24", "ammonia_ppm": "17.26", "heat_index_proxy": "13.31"}, {"date": "20240118", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-3.16", "rh_out_pct": "57.01", "wind_out_m_s": "1.65", "rain_mm": "0.01", "temp_in_c": "3.42", "rh_in_pct": "59.27", "ammonia_ppm": "14.41", "heat_index_proxy": ""}, {"date": "20240119", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-4.95", "rh_out_pct": "58.47", "wind_out_m_s": "1.01", "rain_mm": "0.25", "temp_in_c": "-0.75", "rh_in_pct": "", "ammonia_ppm": "", "heat_index_proxy": "5.28"}, {"date": "20240120", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-6.17", "rh_out_pct": "61.22", "wind_out_m_s": "1.71", "rain_mm": "0.5", "temp_in_c": "0.85", "rh_in_pct": "70.53", "ammonia_ppm": "12.37", "heat_index_proxy": "7.9"}, {"date": "20240121", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-10.72", "rh_out_pct": "38.29", "wind_out_m_s": "5.52", "rain_mm": "0.0", "temp_in_c": "-6.43", "rh_in_pct": "41.45", "ammonia_ppm": "6.74", "heat_index_proxy": "-2.28"}, {"date": "20240122", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-10.7", "rh_out_pct": "41.57", "wind_out_m_s": "4.56", "rain_mm": "0.0", "temp_in_c": "-3.81", "rh_in_pct": "39.2", "ammonia_ppm": "5.32", "heat_index_proxy": "0.11"}, {"date": "20240123", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-8.33", "rh_out_pct": "42.86", "wind_out_m_s": "5.66", "rain_mm": "0.0", "temp_in_c": "-4.96", "rh_in_pct": "49.71", "ammonia_ppm": "6.39", "heat_index_proxy": ""}, {"date": "20240124", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-4.64", "rh_out_pct": "49.72", "wind_out_m_s": "3.24", "rain_mm": "0.0", "temp_in_c": "2.15", "rh_in_pct": "45.87", "ammonia_ppm": "10.34", "heat_index_proxy": "6.73"}, {"date": "20240125", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-3.6", "rh_out_pct": "41.78", "wind_out_m_s": "3.55", "rain_mm": "0.0", "temp_in_c": "1.56", "rh_in_pct": "48.41", "ammonia_ppm": "7.9", "heat_index_proxy": "6.41"}, {"date": "20240126", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-3.61", "rh_out_pct": "41.43", "wind_out_m_s": "3.26", "rain_mm": "0.0", "temp_in_c": "0.26", "rh_in_pct": "41.18", "ammonia_ppm": "6.93", "heat_index_proxy": "4.38"}, {"date": "20240127", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-4.86", "rh_out_pct": "46.82", "wind_out_m_s": "2.93", "rain_mm": "0.0", "temp_in_c": "0.67", "rh_in_pct": "51.63", "ammonia_ppm": "7.04", "heat_index_proxy": "5.83"}, {"date": "20240128", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-3.45", "rh_out_pct": "49.32", "wind_out_m_s": "2.39", "rain_mm": "0.0", "temp_in_c": "-0.31", "rh_in_pct": "54.68", "ammonia_ppm": "8.06", "heat_index_proxy": "5.16"}, {"date": "20240129", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-4.28", "rh_out_pct": "60.49", "wind_out_m_s": "2.38", "rain_mm": "0.0", "temp_in_c": "2.61", "rh_in_pct": "57.24", "ammonia_ppm": "8.25", "heat_index_proxy": "8.34"}, {"date": "20240130", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-5.17", "rh_out_pct": "81.03", "wind_out_m_s": "1.1", "rain_mm": "0.0", "temp_in_c": "-2.5", "rh_in_pct": "82.35", "ammonia_ppm": "15.48", "heat_index_proxy": "5.74"}, {"date": "20240131", "farm_id": "FARM-001", "barn_id": "BARN-003", "temp_out_c": "-5.07", "rh_out_pct": "54.23", "wind_out_m_s": "2.14", "rain_mm": "0.0", "temp_in_c": "1.28", "rh_in_pct": "63.57", "ammonia_ppm": "11.05", "heat_index_proxy": "7.64"}, {"date": "20240101", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-3.01", "rh_out_pct": "84.11", "wind_out_m_s": "0.82", "rain_mm": "0.0", "temp_in_c": "0.58", "rh_in_pct": "88.6", "ammonia_ppm": "21.15", "heat_index_proxy": "9.44"}, {"date": "20240102", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-1.71", "rh_out_pct": "67.89", "wind_out_m_s": "2.32", "rain_mm": "0.0", "temp_in_c": "", "rh_in_pct": "70.97", "ammonia_ppm": "19.24", "heat_index_proxy": "7.4"}, {"date": "20240103", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-1.59", "rh_out_pct": "62.5", "wind_out_m_s": "2.25", "rain_mm": "0.0", "temp_in_c": "3.92", "rh_in_pct": "60.15", "ammonia_ppm": "14.42", "heat_index_proxy": "9.93"}, {"date": "20240104", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-0.68", "rh_out_pct": "65.14", "wind_out_m_s": "2.17", "rain_mm": "0.0", "temp_in_c": "5.39", "rh_in_pct": "71.22", "ammonia_ppm": "68.03", "heat_index_proxy": "12.51"}, {"date": "20240105", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-1.43", "rh_out_pct": "63.27", "wind_out_m_s": "1.42", "rain_mm": "0.0", "temp_in_c": "2.23", "rh_in_pct": "57.45", "ammonia_ppm": "1324.67", "heat_index_proxy": "7.98"}, {"date": "20240106", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-3.64", "rh_out_pct": "53.22", "wind_out_m_s": "3.16", "rain_mm": "0.0", "temp_in_c": "0.82", "rh_in_pct": "52.09", "ammonia_ppm": "13.02", "heat_index_proxy": "6.03"}, {"date": "20240107", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-6.34", "rh_out_pct": "58.43", "wind_out_m_s": "1.7", "rain_mm": "0.0", "temp_in_c": "0.43", "rh_in_pct": "64.9", "ammonia_ppm": "19.06", "heat_index_proxy": "6.92"}, {"date": "20240108", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-3.82", "rh_out_pct": "73.54", "wind_out_m_s": "0.54", "rain_mm": "0.0", "temp_in_c": "2.09", "rh_in_pct": "80.5", "ammonia_ppm": "19.0", "heat_index_proxy": "10.14"}, {"date": "20240109", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-0.65", "rh_out_pct": "58.53", "wind_out_m_s": "1.41", "rain_mm": "0.16", "temp_in_c": "", "rh_in_pct": "55.15", "ammonia_ppm": "16.66", "heat_index_proxy": "9.22"}, {"date": "20240110", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-3.09", "rh_out_pct": "69.96", "wind_out_m_s": "1.67", "rain_mm": "0.0", "temp_in_c": "0.55", "rh_in_pct": "63.35", "ammonia_ppm": "15.2", "heat_index_proxy": "6.88"}, {"date": "20240111", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "1.05", "rh_out_pct": "63.53", "wind_out_m_s": "1.71", "rain_mm": "0.0", "temp_in_c": "8.07", "rh_in_pct": "70.74", "ammonia_ppm": "20.34", "heat_index_proxy": "15.14"}, {"date": "20240112", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "0.56", "rh_out_pct": "62.77", "wind_out_m_s": "0.98", "rain_mm": "0.0", "temp_in_c": "3.73", "rh_in_pct": "66.09", "ammonia_ppm": "20.46", "heat_index_proxy": "10.34"}, {"date": "20240113", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-1.56", "rh_out_pct": "76.89", "wind_out_m_s": "1.33", "rain_mm": "0.0", "temp_in_c": "3.46", "rh_in_pct": "70.8", "ammonia_ppm": "17.05", "heat_index_proxy": "10.54"}, {"date": "20240114", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-2.35", "rh_out_pct": "43.9", "wind_out_m_s": "2.45", "rain_mm": "0.0", "temp_in_c": "1.86", "rh_in_pct": "45.34", "ammonia_ppm": "13.92", "heat_index_proxy": "6.39"}, {"date": "20240115", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-3.52", "rh_out_pct": "55.32", "wind_out_m_s": "1.47", "rain_mm": "0.0", "temp_in_c": "-0.12", "rh_in_pct": "67.15", "ammonia_ppm": "17.31", "heat_index_proxy": "6.6"}, {"date": "20240116", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-2.12", "rh_out_pct": "78.27", "wind_out_m_s": "1.26", "rain_mm": "0.07", "temp_in_c": "", "rh_in_pct": "", "ammonia_ppm": "20.25", "heat_index_proxy": "9.8"}, {"date": "20240117", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-0.29", "rh_out_pct": "86.27", "wind_out_m_s": "0.58", "rain_mm": "0.55", "temp_in_c": "3.12", "rh_in_pct": "97.45", "ammonia_ppm": "24.77", "heat_index_proxy": "12.87"}, {"date": "20240118", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-1.66", "rh_out_pct": "62.01", "wind_out_m_s": "1.32", "rain_mm": "0.01", "temp_in_c": "2.75", "rh_in_pct": "58.48", "ammonia_ppm": "16.46", "heat_index_proxy": "8.6"}, {"date": "20240119", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-3.45", "rh_out_pct": "63.47", "wind_out_m_s": "0.81", "rain_mm": "0.25", "temp_in_c": "2.62", "rh_in_pct": "60.81", "ammonia_ppm": "17.43", "heat_index_proxy": "8.71"}, {"date": "20240120", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-4.67", "rh_out_pct": "66.22", "wind_out_m_s": "1.37", "rain_mm": "0.5", "temp_in_c": "-0.41", "rh_in_pct": "77.29", "ammonia_ppm": "19.3", "heat_index_proxy": "7.32"}, {"date": "20240121", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-9.22", "rh_out_pct": "43.29", "wind_out_m_s": "4.42", "rain_mm": "0.0", "temp_in_c": "-3.93", "rh_in_pct": "52.23", "ammonia_ppm": "12.94", "heat_index_proxy": "1.29"}, {"date": "20240122", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-9.2", "rh_out_pct": "46.57", "wind_out_m_s": "3.65", "rain_mm": "0.0", "temp_in_c": "-4.03", "rh_in_pct": "44.02", "ammonia_ppm": "10.44", "heat_index_proxy": "0.37"}, {"date": "20240123", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-6.83", "rh_out_pct": "47.86", "wind_out_m_s": "4.53", "rain_mm": "0.0", "temp_in_c": "-3.66", "rh_in_pct": "48.07", "ammonia_ppm": "10.82", "heat_index_proxy": ""}, {"date": "20240124", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-3.14", "rh_out_pct": "54.72", "wind_out_m_s": "2.59", "rain_mm": "0.0", "temp_in_c": "0.51", "rh_in_pct": "57.56", "ammonia_ppm": "15.34", "heat_index_proxy": "6.27"}, {"date": "20240125", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-2.1", "rh_out_pct": "46.78", "wind_out_m_s": "2.84", "rain_mm": "0.0", "temp_in_c": "3.84", "rh_in_pct": "48.48", "ammonia_ppm": "13.74", "heat_index_proxy": "8.69"}, {"date": "20240126", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-2.11", "rh_out_pct": "46.43", "wind_out_m_s": "2.61", "rain_mm": "0.0", "temp_in_c": "0.54", "rh_in_pct": "53.45", "ammonia_ppm": "15.26", "heat_index_proxy": "5.89"}, {"date": "20240127", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-3.36", "rh_out_pct": "51.82", "wind_out_m_s": "2.34", "rain_mm": "0.0", "temp_in_c": "", "rh_in_pct": "53.95", "ammonia_ppm": "11.5", "heat_index_proxy": "6.81"}, {"date": "20240128", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-1.95", "rh_out_pct": "54.32", "wind_out_m_s": "1.91", "rain_mm": "0.0", "temp_in_c": "2.29", "rh_in_pct": "62.43", "ammonia_ppm": "17.8", "heat_index_proxy": "8.53"}, {"date": "20240129", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-2.78", "rh_out_pct": "65.49", "wind_out_m_s": "1.9", "rain_mm": "0.0", "temp_in_c": "", "rh_in_pct": "75.91", "ammonia_ppm": "15.02", "heat_index_proxy": "9.02"}, {"date": "20240130", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-3.67", "rh_out_pct": "86.03", "wind_out_m_s": "0.88", "rain_mm": "0.0", "temp_in_c": "3.51", "rh_in_pct": "93.57", "ammonia_ppm": "20.01", "heat_index_proxy": ""}, {"date": "20240131", "farm_id": "FARM-002", "barn_id": "BARN-001", "temp_out_c": "-3.57", "rh_out_pct": "59.23", "wind_out_m_s": "1.71", "rain_mm": "0.0", "temp_in_c": "1.09", "rh_in_pct": "", "ammonia_ppm": "18.63", "heat_index_proxy": "7.85"}, {"date": "20240101", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-3.01", "rh_out_pct": "84.11", "wind_out_m_s": "0.82", "rain_mm": "0.0", "temp_in_c": "0.03", "rh_in_pct": "90.96", "ammonia_ppm": "20.62", "heat_index_proxy": "9.13"}, {"date": "20240102", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-1.71", "rh_out_pct": "67.89", "wind_out_m_s": "2.32", "rain_mm": "0.0", "temp_in_c": "2.4", "rh_in_pct": "78.43", "ammonia_ppm": "18.1", "heat_index_proxy": "10.24"}, {"date": "20240103", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-1.59", "rh_out_pct": "62.5", "wind_out_m_s": "2.25", "rain_mm": "0.0", "temp_in_c": "1.56", "rh_in_pct": "76.3", "ammonia_ppm": "16.06", "heat_index_proxy": "9.19"}, {"date": "20240104", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-0.68", "rh_out_pct": "65.14", "wind_out_m_s": "2.17", "rain_mm": "0.0", "temp_in_c": "-25.81", "rh_in_pct": "65.15", "ammonia_ppm": "18.57", "heat_index_proxy": "10.71"}, {"date": "20240105", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-1.43", "rh_out_pct": "63.27", "wind_out_m_s": "1.42", "rain_mm": "0.0", "temp_in_c": "2.18", "rh_in_pct": "68.82", "ammonia_ppm": "21.19", "heat_index_proxy": ""}, {"date": "20240106", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-3.64", "rh_out_pct": "53.22", "wind_out_m_s": "3.16", "rain_mm": "0.0", "temp_in_c": "0.68", "rh_in_pct": "59.36", "ammonia_ppm": "15.53", "heat_index_proxy": "6.62"}, {"date": "20240107", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-6.34", "rh_out_pct": "58.43", "wind_out_m_s": "1.7", "rain_mm": "0.0", "temp_in_c": "-1.21", "rh_in_pct": "58.88", "ammonia_ppm": "16.89", "heat_index_proxy": "-45.32"}, {"date": "20240108", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-3.82", "rh_out_pct": "73.54", "wind_out_m_s": "0.54", "rain_mm": "0.0", "temp_in_c": "1.26", "rh_in_pct": "83.07", "ammonia_ppm": "23.85", "heat_index_proxy": ""}, {"date": "20240109", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-0.65", "rh_out_pct": "58.53", "wind_out_m_s": "1.41", "rain_mm": "0.16", "temp_in_c": "3.71", "rh_in_pct": "61.09", "ammonia_ppm": "18.43", "heat_index_proxy": "9.82"}, {"date": "20240110", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-3.09", "rh_out_pct": "69.96", "wind_out_m_s": "1.67", "rain_mm": "0.0", "temp_in_c": "1.34", "rh_in_pct": "", "ammonia_ppm": "20.09", "heat_index_proxy": "7.85"}, {"date": "20240111", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "1.05", "rh_out_pct": "63.53", "wind_out_m_s": "1.71", "rain_mm": "0.0", "temp_in_c": "5.96", "rh_in_pct": "-742.8", "ammonia_ppm": "", "heat_index_proxy": "13.38"}, {"date": "20240112", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "0.56", "rh_out_pct": "62.77", "wind_out_m_s": "0.98", "rain_mm": "0.0", "temp_in_c": "4.44", "rh_in_pct": "60.99", "ammonia_ppm": "19.85", "heat_index_proxy": "10.54"}, {"date": "20240113", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-1.56", "rh_out_pct": "76.89", "wind_out_m_s": "1.33", "rain_mm": "0.0", "temp_in_c": "5.04", "rh_in_pct": "79.12", "ammonia_ppm": "17.06", "heat_index_proxy": "12.95"}, {"date": "20240114", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-2.35", "rh_out_pct": "43.9", "wind_out_m_s": "2.45", "rain_mm": "0.0", "temp_in_c": "2.9", "rh_in_pct": "51.37", "ammonia_ppm": "16.55", "heat_index_proxy": "8.04"}, {"date": "20240115", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-3.52", "rh_out_pct": "55.32", "wind_out_m_s": "1.47", "rain_mm": "0.0", "temp_in_c": "-0.13", "rh_in_pct": "62.87", "ammonia_ppm": "15.54", "heat_index_proxy": "6.15"}, {"date": "20240116", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-2.12", "rh_out_pct": "78.27", "wind_out_m_s": "1.26", "rain_mm": "0.07", "temp_in_c": "3.17", "rh_in_pct": "77.18", "ammonia_ppm": "22.46", "heat_index_proxy": "10.89"}, {"date": "20240117", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-0.29", "rh_out_pct": "86.27", "wind_out_m_s": "0.58", "rain_mm": "0.55", "temp_in_c": "3.36", "rh_in_pct": "80.98", "ammonia_ppm": "22.45", "heat_index_proxy": "11.46"}, {"date": "20240118", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-1.66", "rh_out_pct": "62.01", "wind_out_m_s": "1.32", "rain_mm": "0.01", "temp_in_c": "2.83", "rh_in_pct": "56.9", "ammonia_ppm": "14.11", "heat_index_proxy": "8.52"}, {"date": "20240119", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-3.45", "rh_out_pct": "63.47", "wind_out_m_s": "0.81", "rain_mm": "0.25", "temp_in_c": "1.4", "rh_in_pct": "", "ammonia_ppm": "21.05", "heat_index_proxy": "7.75"}, {"date": "20240120", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-4.67", "rh_out_pct": "66.22", "wind_out_m_s": "1.37", "rain_mm": "0.5", "temp_in_c": "0.35", "rh_in_pct": "79.68", "ammonia_ppm": "19.39", "heat_index_proxy": "8.31"}, {"date": "20240121", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-9.22", "rh_out_pct": "43.29", "wind_out_m_s": "4.42", "rain_mm": "0.0", "temp_in_c": "-3.82", "rh_in_pct": "51.37", "ammonia_ppm": "11.91", "heat_index_proxy": "31.32"}, {"date": "20240122", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-9.2", "rh_out_pct": "46.57", "wind_out_m_s": "3.65", "rain_mm": "0.0", "temp_in_c": "-6.7", "rh_in_pct": "48.61", "ammonia_ppm": "13.22", "heat_index_proxy": "-1.84"}, {"date": "20240123", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-6.83", "rh_out_pct": "47.86", "wind_out_m_s": "4.53", "rain_mm": "0.0", "temp_in_c": "-1.63", "rh_in_pct": "45.8", "ammonia_ppm": "7.48", "heat_index_proxy": "2.95"}, {"date": "20240124", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-3.14", "rh_out_pct": "54.72", "wind_out_m_s": "2.59", "rain_mm": "0.0", "temp_in_c": "-0.77", "rh_in_pct": "51.7", "ammonia_ppm": "10.89", "heat_index_proxy": "4.4"}, {"date": "20240125", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-2.1", "rh_out_pct": "46.78", "wind_out_m_s": "2.84", "rain_mm": "0.0", "temp_in_c": "0.82", "rh_in_pct": "39.73", "ammonia_ppm": "12.94", "heat_index_proxy": "4.79"}, {"date": "20240126", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-2.11", "rh_out_pct": "46.43", "wind_out_m_s": "2.61", "rain_mm": "0.0", "temp_in_c": "2.67", "rh_in_pct": "47.55", "ammonia_ppm": "13.09", "heat_index_proxy": "7.42"}, {"date": "20240127", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-3.36", "rh_out_pct": "51.82", "wind_out_m_s": "2.34", "rain_mm": "0.0", "temp_in_c": "2.72", "rh_in_pct": "55.44", "ammonia_ppm": "", "heat_index_proxy": ""}, {"date": "20240128", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-1.95", "rh_out_pct": "54.32", "wind_out_m_s": "1.91", "rain_mm": "0.0", "temp_in_c": "", "rh_in_pct": "60.2", "ammonia_ppm": "13.56", "heat_index_proxy": "8.38"}, {"date": "20240129", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-2.78", "rh_out_pct": "65.49", "wind_out_m_s": "1.9", "rain_mm": "0.0", "temp_in_c": "-0.59", "rh_in_pct": "122.27", "ammonia_ppm": "", "heat_index_proxy": "6.64"}, {"date": "20240130", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-3.67", "rh_out_pct": "86.03", "wind_out_m_s": "0.88", "rain_mm": "0.0", "temp_in_c": "0.65", "rh_in_pct": "81.54", "ammonia_ppm": "23.16", "heat_index_proxy": ""}, {"date": "20240131", "farm_id": "FARM-002", "barn_id": "BARN-002", "temp_out_c": "-3.57", "rh_out_pct": "59.23", "wind_out_m_s": "1.71", "rain_mm": "0.0", "temp_in_c": "0.85", "rh_in_pct": "59.72", "ammonia_ppm": "15.39", "heat_index_proxy": "6.82"}, {"date": "20240101", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-3.01", "rh_out_pct": "84.11", "wind_out_m_s": "0.82", "rain_mm": "0.0", "temp_in_c": "-0.17", "rh_in_pct": "88.84", "ammonia_ppm": "19.21", "heat_index_proxy": "8.71"}, {"date": "20240102", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-1.71", "rh_out_pct": "67.89", "wind_out_m_s": "2.32", "rain_mm": "0.0", "temp_in_c": "3.77", "rh_in_pct": "64.92", "ammonia_ppm": "16.31", "heat_index_proxy": "10.26"}, {"date": "20240103", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-1.59", "rh_out_pct": "62.5", "wind_out_m_s": "2.25", "rain_mm": "0.0", "temp_in_c": "3.12", "rh_in_pct": "578.9", "ammonia_ppm": "14.48", "heat_index_proxy": "8.91"}, {"date": "20240104", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-0.68", "rh_out_pct": "65.14", "wind_out_m_s": "2.17", "rain_mm": "0.0", "temp_in_c": "5.89", "rh_in_pct": "", "ammonia_ppm": "15.8", "heat_index_proxy": ""}, {"date": "20240105", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-1.43", "rh_out_pct": "63.27", "wind_out_m_s": "1.42", "rain_mm": "0.0", "temp_in_c": "1.4", "rh_in_pct": "71.03", "ammonia_ppm": "18.86", "heat_index_proxy": "8.5"}, {"date": "20240106", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-3.64", "rh_out_pct": "53.22", "wind_out_m_s": "3.16", "rain_mm": "0.0", "temp_in_c": "3.48", "rh_in_pct": "61.85", "ammonia_ppm": "13.3", "heat_index_proxy": "9.67"}, {"date": "20240107", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-6.34", "rh_out_pct": "58.43", "wind_out_m_s": "1.7", "rain_mm": "0.0", "temp_in_c": "-0.56", "rh_in_pct": "56.69", "ammonia_ppm": "13.31", "heat_index_proxy": "5.11"}, {"date": "20240108", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-3.82", "rh_out_pct": "73.54", "wind_out_m_s": "0.54", "rain_mm": "0.0", "temp_in_c": "2.68", "rh_in_pct": "72.52", "ammonia_ppm": "20.16", "heat_index_proxy": "9.93"}, {"date": "20240109", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-0.65", "rh_out_pct": "58.53", "wind_out_m_s": "1.41", "rain_mm": "0.16", "temp_in_c": "2.7", "rh_in_pct": "57.72", "ammonia_ppm": "16.55", "heat_index_proxy": "8.47"}, {"date": "20240110", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-3.09", "rh_out_pct": "69.96", "wind_out_m_s": "1.67", "rain_mm": "0.0", "temp_in_c": "-0.97", "rh_in_pct": "67.37", "ammonia_ppm": "17.22", "heat_index_proxy": "5.77"}, {"date": "20240111", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "1.05", "rh_out_pct": "63.53", "wind_out_m_s": "1.71", "rain_mm": "0.0", "temp_in_c": "5.63", "rh_in_pct": "63.65", "ammonia_ppm": "13.19", "heat_index_proxy": "12.0"}, {"date": "20240112", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "0.56", "rh_out_pct": "62.77", "wind_out_m_s": "0.98", "rain_mm": "0.0", "temp_in_c": "6.07", "rh_in_pct": "", "ammonia_ppm": "16.75", "heat_index_proxy": "12.65"}, {"date": "20240113", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-1.56", "rh_out_pct": "76.89", "wind_out_m_s": "1.33", "rain_mm": "0.0", "temp_in_c": "1.8", "rh_in_pct": "72.0", "ammonia_ppm": "16.59", "heat_index_proxy": "9.0"}, {"date": "20240114", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-2.35", "rh_out_pct": "43.9", "wind_out_m_s": "2.45", "rain_mm": "0.0", "temp_in_c": "", "rh_in_pct": "49.96", "ammonia_ppm": "", "heat_index_proxy": "5.75"}, {"date": "20240115", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-3.52", "rh_out_pct": "55.32", "wind_out_m_s": "1.47", "rain_mm": "0.0", "temp_in_c": "2.0", "rh_in_pct": "52.01", "ammonia_ppm": "16.37", "heat_index_proxy": "7.2"}, {"date": "20240116", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-2.12", "rh_out_pct": "78.27", "wind_out_m_s": "1.26", "rain_mm": "0.07", "temp_in_c": "3.4", "rh_in_pct": "71.74", "ammonia_ppm": "16.68", "heat_index_proxy": "10.58"}, {"date": "20240117", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-0.29", "rh_out_pct": "86.27", "wind_out_m_s": "0.58", "rain_mm": "0.55", "temp_in_c": "6.68", "rh_in_pct": "83.73", "ammonia_ppm": "19.48", "heat_index_proxy": "15.05"}, {"date": "20240118", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-1.66", "rh_out_pct": "62.01", "wind_out_m_s": "1.32", "rain_mm": "0.01", "temp_in_c": "2.29", "rh_in_pct": "60.98", "ammonia_ppm": "13.92", "heat_index_proxy": "8.39"}, {"date": "20240119", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-3.45", "rh_out_pct": "63.47", "wind_out_m_s": "0.81", "rain_mm": "0.25", "temp_in_c": "2.07", "rh_in_pct": "64.74", "ammonia_ppm": "19.49", "heat_index_proxy": "8.55"}, {"date": "20240120", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-4.67", "rh_out_pct": "66.22", "wind_out_m_s": "1.37", "rain_mm": "0.5", "temp_in_c": "-2.02", "rh_in_pct": "71.97", "ammonia_ppm": "18.46", "heat_index_proxy": "5.18"}, {"date": "20240121", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-9.22", "rh_out_pct": "43.29", "wind_out_m_s": "4.42", "rain_mm": "0.0", "temp_in_c": "-4.04", "rh_in_pct": "50.03", "ammonia_ppm": "13.14", "heat_index_proxy": "0.97"}, {"date": "20240122", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-9.2", "rh_out_pct": "46.57", "wind_out_m_s": "3.65", "rain_mm": "0.0", "temp_in_c": "-3.25", "rh_in_pct": "49.45", "ammonia_ppm": "", "heat_index_proxy": "1.7"}, {"date": "20240123", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-6.83", "rh_out_pct": "47.86", "wind_out_m_s": "4.53", "rain_mm": "0.0", "temp_in_c": "-3.87", "rh_in_pct": "49.56", "ammonia_ppm": "10.24", "heat_index_proxy": "1.09"}, {"date": "20240124", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-3.14", "rh_out_pct": "54.72", "wind_out_m_s": "2.59", "rain_mm": "0.0", "temp_in_c": "4.0", "rh_in_pct": "63.98", "ammonia_ppm": "13.76", "heat_index_proxy": "6.8"}, {"date": "20240125", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-2.1", "rh_out_pct": "46.78", "wind_out_m_s": "2.84", "rain_mm": "0.0", "temp_in_c": "4.65", "rh_in_pct": "50.2", "ammonia_ppm": "11.96", "heat_index_proxy": "9.67"}, {"date": "20240126", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-2.11", "rh_out_pct": "46.43", "wind_out_m_s": "2.61", "rain_mm": "0.0", "temp_in_c": "0.32", "rh_in_pct": "44.44", "ammonia_ppm": "9.7", "heat_index_proxy": ""}, {"date": "20240127", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-3.36", "rh_out_pct": "51.82", "wind_out_m_s": "2.34", "rain_mm": "0.0", "temp_in_c": "-0.5", "rh_in_pct": "53.03", "ammonia_ppm": "12.67", "heat_index_proxy": "4.8"}, {"date": "20240128", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-1.95", "rh_out_pct": "54.32", "wind_out_m_s": "1.91", "rain_mm": "0.0", "temp_in_c": "1.68", "rh_in_pct": "54.7", "ammonia_ppm": "15.43", "heat_index_proxy": "7.15"}, {"date": "20240129", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-2.78", "rh_out_pct": "65.49", "wind_out_m_s": "1.9", "rain_mm": "0.0", "temp_in_c": "0.51", "rh_in_pct": "656.3", "ammonia_ppm": "16.36", "heat_index_proxy": "7.07"}, {"date": "20240130", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-3.67", "rh_out_pct": "86.03", "wind_out_m_s": "0.88", "rain_mm": "0.0", "temp_in_c": "0.5", "rh_in_pct": "", "ammonia_ppm": "22.88", "heat_index_proxy": "8.67"}, {"date": "20240131", "farm_id": "FARM-002", "barn_id": "BARN-003", "temp_out_c": "-3.57", "rh_out_pct": "59.23", "wind_out_m_s": "1.71", "rain_mm": "0.0", "temp_in_c": "2.39", "rh_in_pct": "57.93", "ammonia_ppm": "16.37", "heat_index_proxy": "8.18"}, {"date": "20240101", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-5.31", "rh_out_pct": "76.11", "wind_out_m_s": "1.24", "rain_mm": "0.0", "temp_in_c": "0.98", "rh_in_pct": "", "ammonia_ppm": "11.71", "heat_index_proxy": "9.28"}, {"date": "20240102", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-4.01", "rh_out_pct": "59.89", "wind_out_m_s": "3.48", "rain_mm": "0.0", "temp_in_c": "-0.7", "rh_in_pct": "59.86", "ammonia_ppm": "6.61", "heat_index_proxy": "5.29"}, {"date": "20240103", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-3.89", "rh_out_pct": "54.5", "wind_out_m_s": "3.37", "rain_mm": "0.0", "temp_in_c": "-0.39", "rh_in_pct": "51.15", "ammonia_ppm": "8.08", "heat_index_proxy": ""}, {"date": "20240104", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-2.98", "rh_out_pct": "57.14", "wind_out_m_s": "3.25", "rain_mm": "0.0", "temp_in_c": "1.4", "rh_in_pct": "", "ammonia_ppm": "4.23", "heat_index_proxy": "6.6"}, {"date": "20240105", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-3.73", "rh_out_pct": "55.27", "wind_out_m_s": "2.12", "rain_mm": "0.0", "temp_in_c": "1.34", "rh_in_pct": "56.49", "ammonia_ppm": "8.8", "heat_index_proxy": ""}, {"date": "20240106", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-5.94", "rh_out_pct": "45.22", "wind_out_m_s": "4.74", "rain_mm": "0.0", "temp_in_c": "-1.8", "rh_in_pct": "47.4", "ammonia_ppm": "4.48", "heat_index_proxy": "2.94"}, {"date": "20240107", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-8.64", "rh_out_pct": "50.43", "wind_out_m_s": "2.54", "rain_mm": "0.0", "temp_in_c": "-3.06", "rh_in_pct": "65.28", "ammonia_ppm": "7.84", "heat_index_proxy": "3.46"}, {"date": "20240108", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-6.12", "rh_out_pct": "65.54", "wind_out_m_s": "0.8", "rain_mm": "0.0", "temp_in_c": "-0.58", "rh_in_pct": "", "ammonia_ppm": "8.56", "heat_index_proxy": "7.09"}, {"date": "20240109", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-2.95", "rh_out_pct": "50.53", "wind_out_m_s": "2.11", "rain_mm": "0.16", "temp_in_c": "3.16", "rh_in_pct": "47.66", "ammonia_ppm": "9.12", "heat_index_proxy": "7.92"}, {"date": "20240110", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-5.39", "rh_out_pct": "61.96", "wind_out_m_s": "2.51", "rain_mm": "0.0", "temp_in_c": "-0.99", "rh_in_pct": "57.53", "ammonia_ppm": "10.13", "heat_index_proxy": "4.76"}, {"date": "20240111", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-1.25", "rh_out_pct": "55.53", "wind_out_m_s": "2.57", "rain_mm": "0.0", "temp_in_c": "-28.3", "rh_in_pct": "49.61", "ammonia_ppm": "5.14", "heat_index_proxy": "6.66"}, {"date": "20240112", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-1.74", "rh_out_pct": "54.77", "wind_out_m_s": "1.46", "rain_mm": "0.0", "temp_in_c": "1.73", "rh_in_pct": "65.45", "ammonia_ppm": "10.89", "heat_index_proxy": "8.28"}, {"date": "20240113", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-3.86", "rh_out_pct": "68.89", "wind_out_m_s": "1.99", "rain_mm": "0.0", "temp_in_c": "2.35", "rh_in_pct": "65.9", "ammonia_ppm": "8.35", "heat_index_proxy": "8.94"}, {"date": "20240114", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-4.65", "rh_out_pct": "35.9", "wind_out_m_s": "3.67", "rain_mm": "0.0", "temp_in_c": "", "rh_in_pct": "41.24", "ammonia_ppm": "5.28", "heat_index_proxy": ""}, {"date": "20240115", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-5.82", "rh_out_pct": "47.32", "wind_out_m_s": "2.21", "rain_mm": "0.0", "temp_in_c": "-3.02", "rh_in_pct": "50.48", "ammonia_ppm": "6.89", "heat_index_proxy": "2.03"}, {"date": "20240116", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-4.42", "rh_out_pct": "70.27", "wind_out_m_s": "1.88", "rain_mm": "0.07", "temp_in_c": "-0.5", "rh_in_pct": "72.03", "ammonia_ppm": "7.14", "heat_index_proxy": "6.7"}, {"date": "20240117", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-2.59", "rh_out_pct": "78.27", "wind_out_m_s": "0.86", "rain_mm": "0.55", "temp_in_c": "0.71", "rh_in_pct": "82.07", "ammonia_ppm": "13.97", "heat_index_proxy": "8.91"}, {"date": "20240118", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-3.96", "rh_out_pct": "54.01", "wind_out_m_s": "1.98", "rain_mm": "0.01", "temp_in_c": "1.55", "rh_in_pct": "57.44", "ammonia_ppm": "7.78", "heat_index_proxy": "7.29"}, {"date": "20240119", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-5.75", "rh_out_pct": "55.47", "wind_out_m_s": "1.21", "rain_mm": "0.25", "temp_in_c": "-3.2", "rh_in_pct": "63.31", "ammonia_ppm": "10.6", "heat_index_proxy": "3.13"}, {"date": "20240120", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-6.97", "rh_out_pct": "58.22", "wind_out_m_s": "2.05", "rain_mm": "0.5", "temp_in_c": "-1.86", "rh_in_pct": "52.38", "ammonia_ppm": "9.35", "heat_index_proxy": "3.37"}, {"date": "20240121", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-11.52", "rh_out_pct": "35.29", "wind_out_m_s": "6.62", "rain_mm": "0.0", "temp_in_c": "-6.77", "rh_in_pct": "", "ammonia_ppm": "2.62", "heat_index_proxy": "-2.49"}, {"date": "20240122", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-11.5", "rh_out_pct": "38.57", "wind_out_m_s": "5.47", "rain_mm": "0.0", "temp_in_c": "-8.74", "rh_in_pct": "32.81", "ammonia_ppm": "7.0", "heat_index_proxy": "-5.46"}, {"date": "20240123", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-9.13", "rh_out_pct": "39.86", "wind_out_m_s": "6.79", "rain_mm": "0.0", "temp_in_c": "-4.95", "rh_in_pct": "46.07", "ammonia_ppm": "4.66", "heat_index_proxy": "-0.34"}, {"date": "20240124", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-5.44", "rh_out_pct": "46.72", "wind_out_m_s": "3.89", "rain_mm": "0.0", "temp_in_c": "-23.6", "rh_in_pct": "49.42", "ammonia_ppm": "7.26", "heat_index_proxy": "2.58"}, {"date": "20240125", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-4.4", "rh_out_pct": "38.78", "wind_out_m_s": "4.26", "rain_mm": "0.0", "temp_in_c": "1.99", "rh_in_pct": "44.28", "ammonia_ppm": "", "heat_index_proxy": "6.41"}, {"date": "20240126", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-4.41", "rh_out_pct": "38.43", "wind_out_m_s": "3.91", "rain_mm": "0.0", "temp_in_c": "-1.39", "rh_in_pct": "48.15", "ammonia_ppm": "4.62", "heat_index_proxy": "3.43"}, {"date": "20240127", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-5.66", "rh_out_pct": "43.82", "wind_out_m_s": "3.52", "rain_mm": "0.0", "temp_in_c": "", "rh_in_pct": "76.48", "ammonia_ppm": "4.66", "heat_index_proxy": "2.92"}, {"date": "20240128", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-4.25", "rh_out_pct": "46.32", "wind_out_m_s": "2.87", "rain_mm": "0.0", "temp_in_c": "0.66", "rh_in_pct": "47.69", "ammonia_ppm": "8.96", "heat_index_proxy": "5.43"}, {"date": "20240129", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-5.08", "rh_out_pct": "57.49", "wind_out_m_s": "2.86", "rain_mm": "0.0", "temp_in_c": "-0.52", "rh_in_pct": "66.79", "ammonia_ppm": "5.74", "heat_index_proxy": "6.15"}, {"date": "20240130", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-5.97", "rh_out_pct": "78.03", "wind_out_m_s": "1.32", "rain_mm": "0.0", "temp_in_c": "-4.2", "rh_in_pct": "85.8", "ammonia_ppm": "10.29", "heat_index_proxy": "4.38"}, {"date": "20240131", "farm_id": "FARM-003", "barn_id": "BARN-001", "temp_out_c": "-5.87", "rh_out_pct": "51.23", "wind_out_m_s": "2.57", "rain_mm": "0.0", "temp_in_c": "0.24", "rh_in_pct": "53.25", "ammonia_ppm": "7.47", "heat_index_proxy": "5.57"}, {"date": "20240101", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-5.31", "rh_out_pct": "76.11", "wind_out_m_s": "1.24", "rain_mm": "0.0", "temp_in_c": "-1.07", "rh_in_pct": "72.17", "ammonia_ppm": "10.24", "heat_index_proxy": "6.15"}, {"date": "20240102", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-4.01", "rh_out_pct": "59.89", "wind_out_m_s": "3.48", "rain_mm": "0.0", "temp_in_c": "", "rh_in_pct": "65.33", "ammonia_ppm": "6.52", "heat_index_proxy": "5.39"}, {"date": "20240103", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-3.89", "rh_out_pct": "54.5", "wind_out_m_s": "3.37", "rain_mm": "0.0", "temp_in_c": "-0.22", "rh_in_pct": "59.43", "ammonia_ppm": "7.07", "heat_index_proxy": "5.72"}, {"date": "20240104", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-2.98", "rh_out_pct": "57.14", "wind_out_m_s": "3.25", "rain_mm": "0.0", "temp_in_c": "2.12", "rh_in_pct": "54.16", "ammonia_ppm": "7.31", "heat_index_proxy": "7.53"}, {"date": "20240105", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-3.73", "rh_out_pct": "55.27", "wind_out_m_s": "2.12", "rain_mm": "0.0", "temp_in_c": "2.22", "rh_in_pct": "63.78", "ammonia_ppm": "", "heat_index_proxy": "8.6"}, {"date": "20240106", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-5.94", "rh_out_pct": "45.22", "wind_out_m_s": "4.74", "rain_mm": "0.0", "temp_in_c": "-2.35", "rh_in_pct": "38.08", "ammonia_ppm": "4.2", "heat_index_proxy": "1.46"}, {"date": "20240107", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-8.64", "rh_out_pct": "50.43", "wind_out_m_s": "2.54", "rain_mm": "0.0", "temp_in_c": "-4.9", "rh_in_pct": "52.74", "ammonia_ppm": "8.84", "heat_index_proxy": "30.38"}, {"date": "20240108", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-6.12", "rh_out_pct": "65.54", "wind_out_m_s": "0.8", "rain_mm": "0.0", "temp_in_c": "-1.64", "rh_in_pct": "80.74", "ammonia_ppm": "11.03", "heat_index_proxy": "6.43"}, {"date": "20240109", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-2.95", "rh_out_pct": "50.53", "wind_out_m_s": "2.11", "rain_mm": "0.16", "temp_in_c": "3.28", "rh_in_pct": "55.05", "ammonia_ppm": "10.88", "heat_index_proxy": "8.78"}, {"date": "20240110", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-5.39", "rh_out_pct": "61.96", "wind_out_m_s": "2.51", "rain_mm": "0.0", "temp_in_c": "", "rh_in_pct": "55.17", "ammonia_ppm": "6.7", "heat_index_proxy": "1.95"}, {"date": "20240111", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-1.25", "rh_out_pct": "55.53", "wind_out_m_s": "2.57", "rain_mm": "0.0", "temp_in_c": "5.46", "rh_in_pct": "65.24", "ammonia_ppm": "", "heat_index_proxy": "11.98"}, {"date": "20240112", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-1.74", "rh_out_pct": "54.77", "wind_out_m_s": "1.46", "rain_mm": "0.0", "temp_in_c": "1.87", "rh_in_pct": "56.04", "ammonia_ppm": "11.35", "heat_index_proxy": "7.48"}, {"date": "20240113", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-3.86", "rh_out_pct": "68.89", "wind_out_m_s": "1.99", "rain_mm": "0.0", "temp_in_c": "1.42", "rh_in_pct": "80.59", "ammonia_ppm": "12.28", "heat_index_proxy": ""}, {"date": "20240114", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-4.65", "rh_out_pct": "35.9", "wind_out_m_s": "3.67", "rain_mm": "0.0", "temp_in_c": "0.28", "rh_in_pct": "44.54", "ammonia_ppm": "5.4", "heat_index_proxy": "4.73"}, {"date": "20240115", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-5.82", "rh_out_pct": "47.32", "wind_out_m_s": "2.21", "rain_mm": "0.0", "temp_in_c": "28.43", "rh_in_pct": "61.11", "ammonia_ppm": "10.34", "heat_index_proxy": "4.54"}, {"date": "20240116", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-4.42", "rh_out_pct": "70.27", "wind_out_m_s": "1.88", "rain_mm": "0.07", "temp_in_c": "-2.68", "rh_in_pct": "72.18", "ammonia_ppm": "7.93", "heat_index_proxy": "4.54"}, {"date": "20240117", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-2.59", "rh_out_pct": "78.27", "wind_out_m_s": "0.86", "rain_mm": "0.55", "temp_in_c": "2.96", "rh_in_pct": "93.11", "ammonia_ppm": "10.1", "heat_index_proxy": "12.27"}, {"date": "20240118", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-3.96", "rh_out_pct": "54.01", "wind_out_m_s": "1.98", "rain_mm": "0.01", "temp_in_c": "-0.43", "rh_in_pct": "-504.0", "ammonia_ppm": "5.38", "heat_index_proxy": "4.6"}, {"date": "20240119", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-5.75", "rh_out_pct": "55.47", "wind_out_m_s": "1.21", "rain_mm": "0.25", "temp_in_c": "-1.64", "rh_in_pct": "65.03", "ammonia_ppm": "8.63", "heat_index_proxy": "4.86"}, {"date": "20240120", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-6.97", "rh_out_pct": "58.22", "wind_out_m_s": "2.05", "rain_mm": "0.5", "temp_in_c": "-1.78", "rh_in_pct": "61.95", "ammonia_ppm": "7.56", "heat_index_proxy": "4.42"}, {"date": "20240121", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-11.52", "rh_out_pct": "35.29", "wind_out_m_s": "6.62", "rain_mm": "0.0", "temp_in_c": "-6.22", "rh_in_pct": "31.17", "ammonia_ppm": "1.71", "heat_index_proxy": ""}, {"date": "20240122", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-11.5", "rh_out_pct": "38.57", "wind_out_m_s": "5.47", "rain_mm": "0.0", "temp_in_c": "-6.76", "rh_in_pct": "45.11", "ammonia_ppm": "5.16", "heat_index_proxy": "-2.25"}, {"date": "20240123", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-9.13", "rh_out_pct": "39.86", "wind_out_m_s": "6.79", "rain_mm": "0.0", "temp_in_c": "-4.23", "rh_in_pct": "41.44", "ammonia_ppm": "3.43", "heat_index_proxy": "-0.08"}, {"date": "20240124", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-5.44", "rh_out_pct": "46.72", "wind_out_m_s": "3.89", "rain_mm": "0.0", "temp_in_c": "-0.59", "rh_in_pct": "48.28", "ammonia_ppm": "7.11", "heat_index_proxy": "4.24"}, {"date": "20240125", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-4.4", "rh_out_pct": "38.78", "wind_out_m_s": "4.26", "rain_mm": "0.0", "temp_in_c": "0.12", "rh_in_pct": "", "ammonia_ppm": "6.79", "heat_index_proxy": "4.25"}, {"date": "20240126", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-4.41", "rh_out_pct": "38.43", "wind_out_m_s": "3.91", "rain_mm": "0.0", "temp_in_c": "-1.16", "rh_in_pct": "", "ammonia_ppm": "4.52", "heat_index_proxy": "2.08"}, {"date": "20240127", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-5.66", "rh_out_pct": "43.82", "wind_out_m_s": "3.52", "rain_mm": "0.0", "temp_in_c": "-1.73", "rh_in_pct": "47.59", "ammonia_ppm": "9.23", "heat_index_proxy": "3.03"}, {"date": "20240128", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-4.25", "rh_out_pct": "46.32", "wind_out_m_s": "2.87", "rain_mm": "0.0", "temp_in_c": "0.13", "rh_in_pct": "51.84", "ammonia_ppm": "5.98", "heat_index_proxy": ""}, {"date": "20240129", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-5.08", "rh_out_pct": "57.49", "wind_out_m_s": "2.86", "rain_mm": "0.0", "temp_in_c": "0.85", "rh_in_pct": "64.77", "ammonia_ppm": "", "heat_index_proxy": "7.33"}, {"date": "20240130", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-5.97", "rh_out_pct": "78.03", "wind_out_m_s": "1.32", "rain_mm": "0.0", "temp_in_c": "-0.78", "rh_in_pct": "89.76", "ammonia_ppm": "12.12", "heat_index_proxy": "8.19"}, {"date": "20240131", "farm_id": "FARM-003", "barn_id": "BARN-002", "temp_out_c": "-5.87", "rh_out_pct": "51.23", "wind_out_m_s": "2.57", "rain_mm": "0.0", "temp_in_c": "-2.52", "rh_in_pct": "59.64", "ammonia_ppm": "5.97", "heat_index_proxy": "3.44"}, {"date": "20240101", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-5.31", "rh_out_pct": "76.11", "wind_out_m_s": "1.24", "rain_mm": "0.0", "temp_in_c": "0.71", "rh_in_pct": "69.53", "ammonia_ppm": "7.29", "heat_index_proxy": "7.66"}, {"date": "20240102", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-4.01", "rh_out_pct": "59.89", "wind_out_m_s": "3.48", "rain_mm": "0.0", "temp_in_c": "2.71", "rh_in_pct": "70.1", "ammonia_ppm": "4.77", "heat_index_proxy": "9.72"}, {"date": "20240103", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-3.89", "rh_out_pct": "54.5", "wind_out_m_s": "3.37", "rain_mm": "0.0", "temp_in_c": "0.38", "rh_in_pct": "56.53", "ammonia_ppm": "4.29", "heat_index_proxy": "6.03"}, {"date": "20240104", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-2.98", "rh_out_pct": "57.14", "wind_out_m_s": "3.25", "rain_mm": "0.0", "temp_in_c": "1.62", "rh_in_pct": "", "ammonia_ppm": "8.06", "heat_index_proxy": "8.05"}, {"date": "20240105", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-3.73", "rh_out_pct": "55.27", "wind_out_m_s": "2.12", "rain_mm": "0.0", "temp_in_c": "0.01", "rh_in_pct": "55.75", "ammonia_ppm": "6.01", "heat_index_proxy": "5.58"}, {"date": "20240106", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-5.94", "rh_out_pct": "45.22", "wind_out_m_s": "4.74", "rain_mm": "0.0", "temp_in_c": "-0.62", "rh_in_pct": "47.59", "ammonia_ppm": "7.28", "heat_index_proxy": "4.14"}, {"date": "20240107", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-8.64", "rh_out_pct": "50.43", "wind_out_m_s": "2.54", "rain_mm": "0.0", "temp_in_c": "-3.33", "rh_in_pct": "62.91", "ammonia_ppm": "10.08", "heat_index_proxy": "2.96"}, {"date": "20240108", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-6.12", "rh_out_pct": "65.54", "wind_out_m_s": "0.8", "rain_mm": "0.0", "temp_in_c": "-1.92", "rh_in_pct": "65.22", "ammonia_ppm": "8.05", "heat_index_proxy": "4.6"}, {"date": "20240109", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-2.95", "rh_out_pct": "50.53", "wind_out_m_s": "2.11", "rain_mm": "0.16", "temp_in_c": "2.75", "rh_in_pct": "54.51", "ammonia_ppm": "7.83", "heat_index_proxy": "8.2"}, {"date": "20240110", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-5.39", "rh_out_pct": "61.96", "wind_out_m_s": "2.51", "rain_mm": "0.0", "temp_in_c": "0.16", "rh_in_pct": "64.49", "ammonia_ppm": "7.01", "heat_index_proxy": "6.61"}, {"date": "20240111", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-1.25", "rh_out_pct": "55.53", "wind_out_m_s": "2.57", "rain_mm": "0.0", "temp_in_c": "3.8", "rh_in_pct": "61.3", "ammonia_ppm": "-43.37", "heat_index_proxy": "9.93"}, {"date": "20240112", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-1.74", "rh_out_pct": "54.77", "wind_out_m_s": "1.46", "rain_mm": "0.0", "temp_in_c": "2.37", "rh_in_pct": "64.29", "ammonia_ppm": "9.56", "heat_index_proxy": ""}, {"date": "20240113", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-3.86", "rh_out_pct": "68.89", "wind_out_m_s": "1.99", "rain_mm": "0.0", "temp_in_c": "1.28", "rh_in_pct": "77.64", "ammonia_ppm": "11.69", "heat_index_proxy": "9.04"}, {"date": "20240114", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-4.65", "rh_out_pct": "35.9", "wind_out_m_s": "3.67", "rain_mm": "0.0", "temp_in_c": "-0.57", "rh_in_pct": "46.4", "ammonia_ppm": "5.37", "heat_index_proxy": "4.07"}, {"date": "20240115", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-5.82", "rh_out_pct": "47.32", "wind_out_m_s": "2.21", "rain_mm": "0.0", "temp_in_c": "1.48", "rh_in_pct": "11.94", "ammonia_ppm": "3.61", "heat_index_proxy": "5.68"}, {"date": "20240116", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-4.42", "rh_out_pct": "70.27", "wind_out_m_s": "1.88", "rain_mm": "0.07", "temp_in_c": "2.56", "rh_in_pct": "75.13", "ammonia_ppm": "11.23", "heat_index_proxy": "10.07"}, {"date": "20240117", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-2.59", "rh_out_pct": "78.27", "wind_out_m_s": "0.86", "rain_mm": "0.55", "temp_in_c": "-0.15", "rh_in_pct": "78.86", "ammonia_ppm": "8.7", "heat_index_proxy": "7.73"}, {"date": "20240118", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-3.96", "rh_out_pct": "54.01", "wind_out_m_s": "1.98", "rain_mm": "0.01", "temp_in_c": "1.55", "rh_in_pct": "53.02", "ammonia_ppm": "9.54", "heat_index_proxy": "6.85"}, {"date": "20240119", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-5.75", "rh_out_pct": "55.47", "wind_out_m_s": "1.21", "rain_mm": "0.25", "temp_in_c": "-2.51", "rh_in_pct": "50.77", "ammonia_ppm": "6.78", "heat_index_proxy": "2.56"}, {"date": "20240120", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-6.97", "rh_out_pct": "58.22", "wind_out_m_s": "2.05", "rain_mm": "0.5", "temp_in_c": "-2.93", "rh_in_pct": "67.47", "ammonia_ppm": "9.63", "heat_index_proxy": "3.82"}, {"date": "20240121", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-11.52", "rh_out_pct": "35.29", "wind_out_m_s": "6.62", "rain_mm": "0.0", "temp_in_c": "", "rh_in_pct": "-19.64", "ammonia_ppm": "3.49", "heat_index_proxy": "-3.67"}, {"date": "20240122", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-11.5", "rh_out_pct": "38.57", "wind_out_m_s": "5.47", "rain_mm": "0.0", "temp_in_c": "-6.19", "rh_in_pct": "36.91", "ammonia_ppm": "3.38", "heat_index_proxy": "-2.5"}, {"date": "20240123", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-9.13", "rh_out_pct": "39.86", "wind_out_m_s": "6.79", "rain_mm": "0.0", "temp_in_c": "-6.62", "rh_in_pct": "47.24", "ammonia_ppm": "4.97", "heat_index_proxy": "-1.89"}, {"date": "20240124", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-5.44", "rh_out_pct": "46.72", "wind_out_m_s": "3.89", "rain_mm": "0.0", "temp_in_c": "-0.23", "rh_in_pct": "43.17", "ammonia_ppm": "6.66", "heat_index_proxy": "4.09"}, {"date": "20240125", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-4.4", "rh_out_pct": "38.78", "wind_out_m_s": "4.26", "rain_mm": "0.0", "temp_in_c": "0.48", "rh_in_pct": "34.55", "ammonia_ppm": "1.78", "heat_index_proxy": "3.94"}, {"date": "20240126", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-4.41", "rh_out_pct": "38.43", "wind_out_m_s": "3.91", "rain_mm": "0.0", "temp_in_c": "0.03", "rh_in_pct": "38.22", "ammonia_ppm": "2.41", "heat_index_proxy": "3.85"}, {"date": "20240127", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-5.66", "rh_out_pct": "43.82", "wind_out_m_s": "3.52", "rain_mm": "0.0", "temp_in_c": "", "rh_in_pct": "51.42", "ammonia_ppm": "5.9", "heat_index_proxy": "2.45"}, {"date": "20240128", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-4.25", "rh_out_pct": "46.32", "wind_out_m_s": "2.87", "rain_mm": "0.0", "temp_in_c": "0.89", "rh_in_pct": "52.15", "ammonia_ppm": "7.98", "heat_index_proxy": "6.1"}, {"date": "20240129", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-5.08", "rh_out_pct": "57.49", "wind_out_m_s": "2.86", "rain_mm": "0.0", "temp_in_c": "-2.61", "rh_in_pct": "55.34", "ammonia_ppm": "8.97", "heat_index_proxy": "2.92"}, {"date": "20240130", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-5.97", "rh_out_pct": "78.03", "wind_out_m_s": "1.32", "rain_mm": "0.0", "temp_in_c": "-3.44", "rh_in_pct": "86.64", "ammonia_ppm": "13.59", "heat_index_proxy": "5.22"}, {"date": "20240131", "farm_id": "FARM-003", "barn_id": "BARN-003", "temp_out_c": "-5.87", "rh_out_pct": "51.23", "wind_out_m_s": "2.57", "rain_mm": "0.0", "temp_in_c": "0.84", "rh_in_pct": "62.31", "ammonia_ppm": "6.53", "heat_index_proxy": "7.07"}]');
+
+var STATUS_LABELS = {OPEN:'待处理',IN_PROGRESS:'处理中',CLOSED:'已关闭'};
+var SEVERITY_LABELS = {HIGH:'高风险',MEDIUM:'一般风险',LOW:'低风险'};
+var ALERT_LABELS = {
+  AMMONIA_HIGH:'氨气过高',
+  HEAT_STRESS:'热应激',
+  PIG_HEAT_STRESS:'猪舍热应激',
+  POULTRY_AMMONIA:'家禽舍氨气异常',
+  POULTRY_MORTALITY:'家禽死亡率异常',
+  MORTALITY:'死亡率异常',
+  MORTALITY_HIGH:'死亡率异常',
+  EGG_DROP:'产蛋下降',
+  FEED_LOW:'采食量偏低',
+  WATER_LOW:'饮水异常'
+};
+
+function escapeHtml(value){
+  return String(value == null ? '' : value)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
+}
+function renderText(value){
+  return escapeHtml(value == null || value === '' ? '-' : value);
+}
+function labelStatus(value){return STATUS_LABELS[value]||value||'-'}
+function labelSeverity(value){return SEVERITY_LABELS[value]||value||'-'}
+function labelAlertType(value){
+  if(!value) return '-';
+  if(ALERT_LABELS[value]) return ALERT_LABELS[value];
+  return String(value).split('_').filter(Boolean).join(' / ');
+}
+function statusBadge(value){
+  var label=labelStatus(value);
+  var cls={'待处理':'badge-待处理','处理中':'badge-处理中','已关闭':'badge-已关闭'}[label]||'';
+  return '<span class="badge '+cls+'">'+escapeHtml(label)+'</span>';
+}
+function severityBadge(value){
+  var label=labelSeverity(value);
+  var cls={'高风险':'badge-高风险','一般风险':'badge-一般风险','低风险':'badge-低风险'}[label]||'';
+  return '<span class="badge '+cls+'">'+escapeHtml(label)+'</span>';
+}
+
+function switchTab(name, el){
+  document.querySelectorAll('.nav-tab').forEach(function(t){t.classList.remove('active')});
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+  el.classList.add('active');
+  document.getElementById('page-'+name).classList.add('active');
+}
+
+var tableConfigs = {
+  task: {
+    data: TASKS,
+    columns: ['title','farm_id','barn_id','alert_type','severity','status','assignee','suggestion','result','created_at'],
+    labels: {title:'任务',farm_id:'农场',barn_id:'圈舍',alert_type:'问题类型',severity:'风险等级',status:'状态',assignee:'负责人',suggestion:'建议动作',result:'处置结果',created_at:'创建时间'},
+    renderCell: function(col,val,row){
+      if(col==='status') return statusBadge(val);
+      if(col==='severity') return severityBadge(val);
+      if(col==='alert_type') return renderText(labelAlertType(val));
+      return renderText(val);
+    },
+    pageSize: 20
+  },
+  feedback: {
+    data: TASKS.map(function(t){return {title:t.title,task_id:t.task_id,farm_id:t.farm_id,barn_id:t.barn_id,alert_type:t.alert_type,severity:t.severity,status:t.status,result:t.result,action_taken:t.action_taken,operator:t.operator,closed_at:t.closed_at}}),
+    columns: ['title','farm_id','barn_id','alert_type','severity','status','action_taken','operator','closed_at'],
+    labels: {title:'任务',farm_id:'农场',barn_id:'圈舍',alert_type:'问题类型',severity:'风险等级',status:'状态',action_taken:'处理动作',operator:'操作人',closed_at:'关闭时间'},
+    renderCell: function(col,val){
+      if(col==='status') return statusBadge(val);
+      if(col==='severity') return severityBadge(val);
+      if(col==='alert_type') return renderText(labelAlertType(val));
+      return renderText(val);
+    },
+    pageSize: 20
+  },
+  state: {
+    data: STATE_HISTORY,
+    columns: ['task_id','from','to','timestamp','operator','note'],
+    labels: {task_id:'任务ID',from:'原状态',to:'新状态',timestamp:'时间',operator:'操作人',note:'说明'},
+    renderCell: function(col,val){
+      if(col==='from' || col==='to') return val ? statusBadge(val) : '-';
+      return renderText(val);
+    },
+    pageSize: 30
+  },
+  env: {
+    data: ENV_ROWS,
+    columns: ENV_ROWS.length>0?Object.keys(ENV_ROWS[0]):['说明'],
+    labels: {},
+    renderCell: function(col,val){return renderText(val)},
+    pageSize: 30
+  }
+};
+
+var tableState = {};
+Object.keys(tableConfigs).forEach(function(k){
+  tableState[k] = {sortCol:null,sortDir:'asc',search:'',page:1,filteredData:null};
+});
+
+function initTable(name){
+  var cfg = tableConfigs[name];
+  var st = tableState[name];
+  var thead = document.getElementById(name+'-thead');
+  thead.innerHTML = cfg.columns.map(function(c){
+    return '<th onclick="sortTable(\''+name+'\',\''+c+'\')" id="th-'+name+'-'+c+'">'+(cfg.labels[c]||c)+' <span class="sort-arrow">⇅</span></th>';
+  }).join('');
+  st.filteredData = [].concat(cfg.data);
+  renderPage(name);
+}
+
+function getFiltered(name){
+  var cfg = tableConfigs[name];
+  var st = tableState[name];
+  var searchEl = document.getElementById(name+'-search');
+  var q = searchEl?searchEl.value.toLowerCase():'';
+  if(q!==st.search){st.page=1;st.search=q;}
+  var data = [].concat(cfg.data);
+  if(q) data = data.filter(function(r){
+    return cfg.columns.some(function(c){return String(r[c]||'').toLowerCase().indexOf(q)>=0});
+  });
+  if(st.sortCol){
+    data.sort(function(a,b){
+      var va=a[st.sortCol]||'', vb=b[st.sortCol]||'';
+      if(typeof va==='number') return st.sortDir==='asc'?va-vb:vb-va;
+      return st.sortDir==='asc'?String(va).localeCompare(String(vb)):String(vb).localeCompare(String(va));
+    });
+  }
+  st.filteredData = data;
+  return data;
+}
+
+function renderPage(name){
+  var cfg = tableConfigs[name];
+  var st = tableState[name];
+  var data = getFiltered(name);
+  var ps = cfg.pageSize;
+  var totalPages = Math.ceil(data.length/ps)||1;
+  if(st.page>totalPages) st.page=totalPages;
+  var start = (st.page-1)*ps;
+  var pageData = data.slice(start,start+ps);
+  var tbody = document.getElementById(name+'-tbody');
+
+  if(name==='task'){
+    tbody.innerHTML = pageData.map(function(r,i){
+      var ridx = start+i;
+      var cells = cfg.columns.map(function(c){return '<td>'+cfg.renderCell(c,r[c],r)+'</td>'}).join('');
+      return '<tr class="task-row" onclick="toggleTaskDetail('+ridx+',this)" data-idx="'+ridx+'">'+cells+'</tr>'+
+             '<tr class="detail-row" id="detail-'+ridx+'"><td colspan="'+cfg.columns.length+'"><div class="detail-card">'+buildTaskDetail(r)+'</div></td></tr>';
+    }).join('');
+  }else{
+    tbody.innerHTML = pageData.map(function(r){
+      return '<tr>'+cfg.columns.map(function(c){return '<td>'+cfg.renderCell(c,r[c],r)+'</td>'}).join('')+'</tr>';
+    }).join('');
+  }
+
+  var pag = document.getElementById(name+'-pagination');
+  pag.innerHTML = '<button onclick="goPage(\''+name+'\','+(st.page-1)+')" '+(st.page<=1?'disabled':'')+'>上一页</button>'+
+    '<span class="page-info">第 '+st.page+' / '+totalPages+' 页（共 '+data.length+' 条）</span>'+
+    '<button onclick="goPage(\''+name+'\','+(st.page+1)+')" '+(st.page>=totalPages?'disabled':'')+'>下一页</button>';
+
+  cfg.columns.forEach(function(c){
+    var th = document.getElementById('th-'+name+'-'+c);
+    if(th){
+      if(c===st.sortCol) th.classList.add('sorted'); else th.classList.remove('sorted');
+      var arrow = th.querySelector('.sort-arrow');
+      if(arrow) arrow.textContent = c===st.sortCol?(st.sortDir==='asc'?'▲':'▼'):'⇅';
+    }
+  });
+}
+
+function goPage(name,page){
+  var st = tableState[name];
+  var totalPages = Math.ceil(getFiltered(name).length/tableConfigs[name].pageSize)||1;
+  st.page = Math.max(1,Math.min(page,totalPages));
+  renderPage(name);
+}
+
+function sortTable(name,col){
+  var st = tableState[name];
+  if(st.sortCol===col) st.sortDir=st.sortDir==='asc'?'desc':'asc';
+  else {st.sortCol=col;st.sortDir='asc';}
+  st.page=1;
+  renderPage(name);
+}
+
+function filterTable(name){
+  tableState[name].page=1;
+  renderPage(name);
+}
+
+function toggleTaskDetail(idx,rowEl){
+  var detailEl = document.getElementById('detail-'+idx);
+  if(!detailEl) return;
+  var isOpen = detailEl.classList.contains('open');
+  document.querySelectorAll('.detail-row.open').forEach(function(d){d.classList.remove('open')});
+  document.querySelectorAll('.task-row.expanded').forEach(function(r){r.classList.remove('expanded')});
+  if(!isOpen){
+    detailEl.classList.add('open');
+    rowEl.classList.add('expanded');
+  }
+}
+
+function buildTaskDetail(t){
+  var history = STATE_HISTORY.filter(function(h){return h.task_id===t.task_id});
+  var timelineHtml = history.map(function(h){
+    return '<div class="tm-item"><div style="font-size:11px;color:#7a8c9d">'+renderText(h.timestamp)+'</div>'+
+           statusBadge(h.to)+
+           ' <span style="color:#60758a">'+renderText(h.operator)+'</span>'+
+           '<div style="color:#7a8c9d;font-size:11px">'+renderText(h.note)+'</div></div>';
+  }).join('');
+  if(!timelineHtml) timelineHtml = '<p style="color:#7a8c9d">暂无流转记录</p>';
+
+  return '<div class="detail-section"><h4>任务基本信息</h4>'+
+    '<div class="field"><span class="fkey">任务ID</span><span class="fval">'+renderText(t.task_id)+'</span></div>'+
+    '<div class="field"><span class="fkey">任务名称</span><span class="fval">'+renderText(t.title)+'</span></div>'+
+    '<div class="field"><span class="fkey">状态</span><span class="fval">'+statusBadge(t.status)+'</span></div>'+
+    '<div class="field"><span class="fkey">风险等级</span><span class="fval">'+severityBadge(t.severity)+'</span></div>'+
+    '<div class="field"><span class="fkey">问题类型</span><span class="fval">'+renderText(labelAlertType(t.alert_type))+'</span></div>'+
+    '<div class="field"><span class="fkey">农场 / 圈舍</span><span class="fval">'+renderText(t.farm_id)+' / '+renderText(t.barn_id)+'</span></div>'+
+    '</div>'+
+    '<div class="detail-section"><h4>执行信息</h4>'+
+    '<div class="field"><span class="fkey">负责人</span><span class="fval">'+renderText(t.assignee)+'</span></div>'+
+    '<div class="field"><span class="fkey">操作人</span><span class="fval">'+renderText(t.operator)+'</span></div>'+
+    '<div class="field"><span class="fkey">建议动作</span><span class="fval">'+renderText(t.suggestion)+'</span></div>'+
+    '<div class="field"><span class="fkey">处置结果</span><span class="fval">'+renderText(t.result)+'</span></div>'+
+    '<div class="field"><span class="fkey">处置措施</span><span class="fval">'+renderText(t.action_taken)+'</span></div>'+
+    '</div>'+
+    '<div class="detail-section"><h4>时间信息</h4>'+
+    '<div class="field"><span class="fkey">创建时间</span><span class="fval">'+renderText(t.created_at)+'</span></div>'+
+    '<div class="field"><span class="fkey">开始处理</span><span class="fval">'+renderText(t.in_progress_at)+'</span></div>'+
+    '<div class="field"><span class="fkey">关闭时间</span><span class="fval">'+renderText(t.closed_at)+'</span></div>'+
+    '<div class="field"><span class="fkey">最后更新</span><span class="fval">'+renderText(t.updated_at)+'</span></div>'+
+    '</div>'+
+    '<div class="detail-section" style="grid-column:1/-1"><h4>状态流转时间线</h4><div class="timeline-mini">'+timelineHtml+'</div></div>';
+}
+
+Object.keys(tableConfigs).forEach(initTable);
+</script>
+</body>
+</html>

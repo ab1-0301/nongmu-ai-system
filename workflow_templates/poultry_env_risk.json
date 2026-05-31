@@ -1,0 +1,144 @@
+{
+  "workflow_id": "poultry-env-risk-v1",
+  "version": "1.0.0",
+  "name": "家禽环境综合风险处置流程",
+  "description": "综合THVI热应激指数与CO2浓度进行环境风险评估与处置",
+  "category": "alert_response",
+  "publish_status": "published",
+  "parameters": {
+    "thvi_threshold_medium": 32.0,
+    "thvi_threshold_high": 35.0,
+    "co2_threshold_medium": 500.0,
+    "co2_threshold_high": 550.0,
+    "assignee": "家禽-环控主管",
+    "feedback_close_rate": 0.8
+  },
+  "nodes": [
+    {
+      "id": "trigger_env",
+      "type": "trigger",
+      "label": "环境风险触发",
+      "config": {
+        "source": "environment_readings",
+        "fields": [
+          "thvi",
+          "co2_ppm"
+        ],
+        "rules": [
+          {
+            "field": "thvi",
+            "comparison": "gte",
+            "threshold": "${parameters.thvi_threshold_medium}"
+          },
+          {
+            "field": "co2_ppm",
+            "comparison": "gte",
+            "threshold": "${parameters.co2_threshold_medium}"
+          }
+        ],
+        "logic": "OR",
+        "output_context_key": "alerts",
+        "livestock": "poultry"
+      }
+    },
+    {
+      "id": "classify",
+      "type": "condition",
+      "label": "风险分级",
+      "config": {
+        "field": "thvi",
+        "branches": {
+          "HIGH": {
+            "comparison": "gte",
+            "value": "${parameters.thvi_threshold_high}"
+          },
+          "MEDIUM": {
+            "default": true
+          }
+        }
+      }
+    },
+    {
+      "id": "task_high",
+      "type": "task",
+      "label": "高风险处置",
+      "config": {
+        "severity": "HIGH",
+        "assignee": "${parameters.assignee}",
+        "title_template": "鸡舍环境高风险处置",
+        "suggestion": "全开隧道通风；启动湿帘降温；检查CO2传感器；观察鸡群呼吸频率。",
+        "output_context_key": "tasks"
+      }
+    },
+    {
+      "id": "task_medium",
+      "type": "task",
+      "label": "中风险处置",
+      "config": {
+        "severity": "MEDIUM",
+        "assignee": "${parameters.assignee}",
+        "title_template": "鸡舍环境中风险处置",
+        "suggestion": "增加通风量；调节进风口；检查温湿度传感器。",
+        "output_context_key": "tasks"
+      }
+    },
+    {
+      "id": "feedback",
+      "type": "writeback",
+      "label": "处置回写",
+      "config": {
+        "close_rate": "${parameters.feedback_close_rate}",
+        "actions": [
+          "调整通风",
+          "启动湿帘",
+          "检查环境传感器"
+        ],
+        "output_context_key": "feedback"
+      }
+    },
+    {
+      "id": "report",
+      "type": "report",
+      "label": "生成报告",
+      "config": {
+        "format": "html",
+        "title": "家禽环境风险处置报告",
+        "include_sections": [
+          "summary",
+          "tasks",
+          "feedback",
+          "environment_data"
+        ],
+        "output_dir": "output/reports/"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "trigger_env",
+      "to": "classify"
+    },
+    {
+      "from": "classify",
+      "to": "task_high",
+      "condition": "HIGH"
+    },
+    {
+      "from": "classify",
+      "to": "task_medium",
+      "condition": "MEDIUM"
+    },
+    {
+      "from": "task_high",
+      "to": "feedback"
+    },
+    {
+      "from": "task_medium",
+      "to": "feedback"
+    },
+    {
+      "from": "feedback",
+      "to": "report"
+    }
+  ]
+}

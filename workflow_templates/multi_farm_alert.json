@@ -1,0 +1,100 @@
+{
+  "workflow_id": "multi-farm-alert",
+  "version": "1.0.0",
+  "name": "南坡养殖场氨气监控(FARM-002)",
+  "description": "N4多场验证: 只监控FARM-002所有圈舍的氨气告警",
+  "category": "alert_response",
+  "publish_status": "published",
+  "parameters": {
+    "ammonia_threshold": 12.0,
+    "assignee": "南坡-运维组",
+    "feedback_close_rate": 0.75
+  },
+  "nodes": [
+    {
+      "id": "trigger_ammonia",
+      "type": "trigger",
+      "label": "FARM-002氨气触发",
+      "config": {
+        "source": "environment_readings",
+        "field": "ammonia_ppm",
+        "comparison": "gte",
+        "threshold": "${parameters.ammonia_threshold}",
+        "farm_id": "FARM-002",
+        "output_context_key": "alerts"
+      }
+    },
+    {
+      "id": "classify_severity",
+      "type": "condition",
+      "label": "严重度分级",
+      "config": {
+        "field": "ammonia_ppm",
+        "branches": {
+          "HIGH": {
+            "comparison": "gte",
+            "value": 17.0
+          },
+          "MEDIUM": {
+            "default": true
+          }
+        }
+      }
+    },
+    {
+      "id": "gen_task",
+      "type": "task",
+      "label": "生成处置任务",
+      "config": {
+        "severity_from_branch": true,
+        "assignee": "${parameters.assignee}",
+        "title_template": "南坡氨气处置",
+        "suggestion": "检查FARM-002通风/粪污系统",
+        "output_context_key": "tasks"
+      }
+    },
+    {
+      "id": "simulate_feedback",
+      "type": "writeback",
+      "label": "模拟回写",
+      "config": {
+        "close_rate": "${parameters.feedback_close_rate}",
+        "actions": [
+          "排查风机",
+          "清理粪污",
+          "增加通风"
+        ],
+        "output_context_key": "feedback"
+      }
+    },
+    {
+      "id": "generate_report",
+      "type": "report",
+      "label": "生成报告",
+      "config": {
+        "format": "dashboard",
+        "title": "南坡养殖场(FARM-002)氨气监控报告",
+        "output_dir": "output/reports/"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "trigger_ammonia",
+      "to": "classify_severity"
+    },
+    {
+      "from": "classify_severity",
+      "to": "gen_task",
+      "condition": null
+    },
+    {
+      "from": "gen_task",
+      "to": "simulate_feedback"
+    },
+    {
+      "from": "simulate_feedback",
+      "to": "generate_report"
+    }
+  ]
+}

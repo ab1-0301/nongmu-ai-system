@@ -1,0 +1,22 @@
+[
+  {
+    "ingestion_id": "eb3f8dec",
+    "source_type": "sensor",
+    "source_id": "sensor-BARN-API-001",
+    "ingested_at": "2026-05-23T18:11:07",
+    "date": "2026-05-23",
+    "farm_id": "FARM-API-001",
+    "barn_id": "BARN-API-001",
+    "livestock": "pig",
+    "temp_out_c": 0.0,
+    "rh_out_pct": 0.0,
+    "wind_out_m_s": 0.0,
+    "rain_mm": 0.0,
+    "temp_in_c": 26.5,
+    "rh_in_pct": 70.0,
+    "ammonia_ppm": 13.2,
+    "heat_index_proxy": 0.0,
+    "co2_ppm": null,
+    "light_hours": null
+  }
+]

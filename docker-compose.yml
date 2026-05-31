@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: agri_ai_backend
+    restart: unless-stopped
+    working_dir: /Volumes/adol U300/项目/农牧AI系统_计划书与数据源/backend
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: agri_ai
+      MYSQL_PASSWORD: agri_ai_2024
+      MYSQL_DATABASE: agri_ai
+      AGRI_AI_AUTH_SECRET: agri-ai-demo-secret
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./:/Volumes/adol U300/项目/农牧AI系统_计划书与数据源
+    depends_on:
+      - mysql
+
+  mysql:
+    image: mysql:8.0
+    container_name: agri_ai_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_2024
+      MYSQL_DATABASE: agri_ai
+      MYSQL_USER: agri_ai
+      MYSQL_PASSWORD: agri_ai_2024
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./backend/app/core/init.sql:/docker-entrypoint-initdb.d/init.sql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+volumes:
+  mysql_data:

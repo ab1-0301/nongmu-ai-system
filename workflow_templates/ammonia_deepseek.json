@@ -1,0 +1,123 @@
+{
+  "workflow_id": "ammonia-deepseek-v1",
+  "version": "1.0.0",
+  "name": "氨气超标检测(DeepSeek AI分析)",
+  "description": "用DeepSeek大模型分析氨气数据，生成专业处置建议",
+  "category": "alert_response",
+  "publish_status": "published",
+  "parameters": {
+    "ammonia_threshold_medium": 12.0,
+    "ammonia_threshold_high": 14.0,
+    "assignee": "运维-通风设备",
+    "feedback_close_rate": 0.9
+  },
+  "nodes": [
+    {
+      "id": "trigger_ammonia",
+      "type": "trigger",
+      "label": "氨气数据触发",
+      "config": {
+        "source": "environment_readings",
+        "field": "ammonia_ppm",
+        "comparison": "gte",
+        "threshold": "${parameters.ammonia_threshold_medium}",
+        "output_context_key": "alerts"
+      }
+    },
+    {
+      "id": "classify_severity",
+      "type": "condition",
+      "label": "严重程度分级",
+      "config": {
+        "field": "ammonia_ppm",
+        "branches": {
+          "HIGH": { "comparison": "gte", "value": "${parameters.ammonia_threshold_high}" },
+          "MEDIUM": { "default": true }
+        }
+      }
+    },
+    {
+      "id": "ai_deepseek",
+      "type": "ai",
+      "label": "DeepSeek AI分析",
+      "description": "调用DeepSeek大模型，对氨气数据做专业分析并给出可执行建议",
+      "config": {
+        "model_type": "deepseek",
+        "field": "ammonia_ppm",
+        "alert_type": "ammonia",
+        "threshold_medium": "${parameters.ammonia_threshold_medium}",
+        "threshold_high": "${parameters.ammonia_threshold_high}",
+        "rules": {
+          "HIGH": "氨气严重超标",
+          "MEDIUM": "氨气轻度超标"
+        },
+        "output_context_key": "ai_advice"
+      }
+    },
+    {
+      "id": "gen_task_high",
+      "type": "task",
+      "label": "生成HIGH级任务",
+      "config": {
+        "severity": "HIGH",
+        "assignee": "${parameters.assignee}",
+        "title_template": "氨气超标紧急处置（HIGH·AI建议）",
+        "suggestion": "参考DeepSeek AI分析建议",
+        "output_context_key": "tasks"
+      }
+    },
+    {
+      "id": "gen_task_medium",
+      "type": "task",
+      "label": "生成MEDIUM级任务",
+      "config": {
+        "severity": "MEDIUM",
+        "assignee": "${parameters.assignee}",
+        "title_template": "氨气超标常规处置（MEDIUM·AI建议）",
+        "suggestion": "参考DeepSeek AI分析建议",
+        "output_context_key": "tasks"
+      }
+    },
+    {
+      "id": "notify_high",
+      "type": "notification",
+      "label": "紧急通知",
+      "config": {
+        "channels": ["system_log"],
+        "level": "HIGH",
+        "message_template": "🚨 氨气严重超标! DeepSeek AI已分析，请查看处置建议"
+      }
+    },
+    {
+      "id": "simulate_feedback",
+      "type": "writeback",
+      "label": "模拟处置回写",
+      "config": {
+        "close_rate": "${parameters.feedback_close_rate}",
+        "actions": ["通风排氨", "检查粪污", "风机检修"],
+        "output_context_key": "feedback"
+      }
+    },
+    {
+      "id": "generate_report",
+      "type": "report",
+      "label": "生成报告(含AI分析)",
+      "config": {
+        "format": "html",
+        "title": "氨气超标处置报告(DeepSeek AI)",
+        "include_sections": ["summary", "ai_advice", "tasks", "feedback"],
+        "output_dir": "output/reports/"
+      }
+    }
+  ],
+  "edges": [
+    { "from": "trigger_ammonia", "to": "classify_severity" },
+    { "from": "classify_severity", "to": "ai_deepseek" },
+    { "from": "ai_deepseek", "to": "gen_task_high", "condition": "HIGH" },
+    { "from": "ai_deepseek", "to": "gen_task_medium", "condition": "MEDIUM" },
+    { "from": "gen_task_high", "to": "notify_high" },
+    { "from": "notify_high", "to": "simulate_feedback" },
+    { "from": "gen_task_medium", "to": "simulate_feedback" },
+    { "from": "simulate_feedback", "to": "generate_report" }
+  ]
+}

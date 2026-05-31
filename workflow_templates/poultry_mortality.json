@@ -1,0 +1,101 @@
+{
+  "workflow_id": "poultry-mortality-v1",
+  "version": "1.0.0",
+  "name": "家禽死亡率异常处置流程",
+  "description": "日死亡率异常升高时触发紧急响应与兽医调查",
+  "category": "alert_response",
+  "publish_status": "published",
+  "parameters": {
+    "mortality_threshold": 1.5,
+    "assignee": "家禽-兽医",
+    "feedback_close_rate": 0.7
+  },
+  "nodes": [
+    {
+      "id": "trigger_mort",
+      "type": "trigger",
+      "label": "死亡率触发",
+      "config": {
+        "source": "feeding",
+        "field": "mortality_count",
+        "comparison": "gt",
+        "threshold": "${parameters.mortality_threshold}",
+        "output_context_key": "alerts",
+        "livestock": "poultry"
+      }
+    },
+    {
+      "id": "task_urgent",
+      "type": "task",
+      "label": "死亡率异常处置",
+      "config": {
+        "severity": "HIGH",
+        "assignee": "${parameters.assignee}",
+        "title_template": "死亡率异常紧急响应",
+        "suggestion": "立即剖检新鲜死鸡；检查生物安全措施；隔离可疑病鸡；联系兽医。",
+        "output_context_key": "tasks"
+      }
+    },
+    {
+      "id": "notify",
+      "type": "notification",
+      "label": "紧急通知场长",
+      "config": {
+        "channels": [
+          "system_log"
+        ],
+        "level": "CRITICAL",
+        "message_template": "🚨 死亡率异常! 日死亡={value}只, 圈舍={barn_id}, 立即响应"
+      }
+    },
+    {
+      "id": "feedback",
+      "type": "writeback",
+      "label": "处置回写",
+      "config": {
+        "close_rate": "${parameters.feedback_close_rate}",
+        "actions": [
+          "剖检诊断",
+          "生物安全",
+          "隔离",
+          "兽医处置"
+        ],
+        "output_context_key": "feedback"
+      }
+    },
+    {
+      "id": "report",
+      "type": "report",
+      "label": "生成报告",
+      "config": {
+        "format": "html",
+        "title": "死亡率异常处置报告",
+        "include_sections": [
+          "summary",
+          "tasks",
+          "feedback",
+          "feeding_data"
+        ],
+        "output_dir": "output/reports/"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "trigger_mort",
+      "to": "task_urgent"
+    },
+    {
+      "from": "task_urgent",
+      "to": "notify"
+    },
+    {
+      "from": "notify",
+      "to": "feedback"
+    },
+    {
+      "from": "feedback",
+      "to": "report"
+    }
+  ]
+}

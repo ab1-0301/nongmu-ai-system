@@ -1,0 +1,18 @@
+[
+  {
+    "ingestion_id": "b2767f3b",
+    "source_type": "manual",
+    "source_id": "manual-2026-05-23T18:08:32",
+    "ingested_at": "2026-05-23T18:08:32",
+    "date": "2026-05-23",
+    "farm_id": "FARM-API-001",
+    "barn_id": "BARN-API-001",
+    "livestock": "pig",
+    "feed_kg": 1200,
+    "water_l": 2900,
+    "mortality_count": 0,
+    "egg_production": null,
+    "avg_egg_weight_g": null,
+    "feed_conversion_g_per_egg": null
+  }
+]

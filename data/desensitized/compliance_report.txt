@@ -1,0 +1,24 @@
+============================================================
+  农牧AI系统 — 数据脱敏合规报告
+============================================================
+  生成时间: 2026-05-30T20:00:44.624620
+  输入文件: /Users/sudai/Projects/农牧AI系统/data/demo_farm/environment_readings_daily.csv
+  输出文件: /Users/sudai/Projects/农牧AI系统/data/desensitized/demo_farm/environment_readings_daily.csv
+  处理行数: 31
+  脱敏操作: 93 次
+
+  脱敏字段详情:
+    - date: generalize (31 次)
+    - farm_id: pseudonym (31 次)
+    - barn_id: pseudonym (31 次)
+
+  合规状态:
+    ✅ 养殖场标识已假名化
+    ✅ 人员姓名已掩码处理
+    ✅ 日期已泛化至月份
+    ✅ 附件链接已移除
+    ✅ 无明文个人身份信息(PII)
+
+  假名映射表 (已保存至 pseudonym_map.json):
+    farm_id: 2 个映射
+    barn_id: 2 个映射

@@ -1,0 +1,38 @@
+{
+  "run_id": "20260530_185423_251360",
+  "workflow_id": "poultry-egg-drop-v1",
+  "workflow_name": "家禽产蛋下降处置流程",
+  "version": "1.0.0",
+  "executed_nodes": [
+    "trigger_egg",
+    "classify",
+    "task_severe",
+    "task_moderate",
+    "feedback",
+    "report"
+  ],
+  "task_center_stats": {
+    "total": 10,
+    "by_status": {
+      "OPEN": 0,
+      "IN_PROGRESS": 2,
+      "CLOSED": 8
+    },
+    "by_severity": {
+      "HIGH": 5,
+      "MEDIUM": 5
+    },
+    "by_alert_type": {
+      "AMMONIA_HIGH": 10
+    },
+    "close_rate": 80.0,
+    "avg_disposition_minutes": 0.0
+  },
+  "counts": {
+    "tasks": 10,
+    "state_transitions": 28
+  },
+  "status": "completed",
+  "started_at": "2026-05-30T18:54:23",
+  "finished_at": "2026-05-30T18:54:23"
+}

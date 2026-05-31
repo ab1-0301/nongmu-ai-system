@@ -1,0 +1,920 @@
+[
+  {
+    "timestamp": "2026-05-30T20:00:44.620947",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.620958",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.620961",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.620970",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.620972",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.620974",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.620981",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.620984",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.620986",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.620993",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.620995",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.620997",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621004",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621006",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621008",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621015",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621018",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621020",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621026",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621029",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621031",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621037",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621040",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621042",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621049",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621051",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621054",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621060",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621063",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621065",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621071",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621074",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621076",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621083",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621085",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621088",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621094",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621096",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621099",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621105",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621108",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621110",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621117",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621120",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621122",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621129",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621131",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621133",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621168",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621320",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621326",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621339",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621343",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621346",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621355",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621358",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621360",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621367",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621369",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621388",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621402",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621405",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621407",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621414",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621425",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621429",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621437",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621439",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621441",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621544",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621553",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621555",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621563",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621565",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621567",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621575",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621577",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621582",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621588",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621591",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621593",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621600",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621602",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621605",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621612",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621614",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621616",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621623",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621625",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621627",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621634",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621637",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621639",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621648",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621651",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621653",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621677",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621681",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621684",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621693",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621696",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621698",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621705",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621708",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621710",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621717",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621719",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621721",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621728",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621731",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621734",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621740",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621743",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621745",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621751",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621754",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621756",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621763",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621765",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621767",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621774",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621776",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621778",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621786",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621788",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621790",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621797",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621800",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621802",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621810",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621813",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621816",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621822",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621825",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621827",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621834",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621836",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621838",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621845",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621860",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621865",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621879",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621882",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621884",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621893",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621895",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621898",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621905",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621907",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621915",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621923",
+    "field": "date",
+    "rule": "generalize",
+    "original_length": 8
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621926",
+    "field": "farm_id",
+    "rule": "pseudonym",
+    "original_length": 16
+  },
+  {
+    "timestamp": "2026-05-30T20:00:44.621928",
+    "field": "barn_id",
+    "rule": "pseudonym",
+    "original_length": 9
+  }
+]

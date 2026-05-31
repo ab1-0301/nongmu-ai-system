@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>农牧AI · {{WORKFLOW_NAME}}</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:#eef2f6;color:#24323f;min-height:100vh}
+.header{background:linear-gradient(135deg,#17324f,#2563a6);color:#fff;padding:28px 32px}
+.header h1{font-size:26px;font-weight:700;margin-bottom:6px}
+.header .meta{font-size:13px;opacity:.82}
+.header-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.header-actions{display:flex;gap:10px;flex-wrap:wrap}
+.header-link{display:inline-flex;align-items:center;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,.18)}
+.header-link:hover{background:rgba(255,255,255,.2)}
+.template-alert{display:none;max-width:1440px;margin:16px auto 0;padding:14px 18px;border-radius:14px;background:#fff7e6;border:1px solid #f5d28c;color:#7c4a00;box-shadow:0 8px 24px rgba(15,23,42,.04)}
+.template-alert strong{display:block;margin-bottom:6px}
+.template-alert a{color:#0f5aa6;font-weight:700}
+.template-mode .template-alert{display:block}
+.nav{display:flex;gap:0;background:#fff;border-bottom:1px solid #d9e2ec;padding:0 24px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(15,23,42,.05);overflow:auto}
+.nav-tab{padding:14px 20px;cursor:pointer;font-size:14px;color:#60758a;border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap;user-select:none}
+.nav-tab:hover{color:#2563a6;background:#f5f8fb}
+.nav-tab.active{color:#2563a6;border-bottom-color:#2563a6;font-weight:700}
+.content{max-width:1440px;margin:0 auto;padding:24px}
+.page{display:none}
+.page.active{display:block}
+.hero{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:18px}
+.hero-card,.mini-grid,.chart-card,.table-card,.priority-card{background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(15,23,42,.05)}
+.hero-card{padding:22px 24px}
+.eyebrow{font-size:12px;color:#60758a;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px}
+.hero-title{font-size:28px;line-height:1.35;font-weight:800;margin-bottom:10px;color:#16212b}
+.hero-desc{font-size:15px;line-height:1.7;color:#516577}
+.hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pill{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;background:#edf2f7;color:#36506a}
+.pill.good{background:#d9f5e5;color:#19633c}
+.pill.warn{background:#ffe1e1;color:#b12626}
+.pill.watch{background:#fff0d9;color:#9a5a00}
+.pill.neutral{background:#edf2f7;color:#516577}
+.mini-grid{padding:16px;display:grid;grid-template-columns:1fr;gap:10px}
+.mini-item{background:#f8fbfd;border:1px solid #e2e8f0;border-radius:14px;padding:14px 16px}
+.mini-label{font-size:12px;color:#60758a;margin-bottom:6px}
+.mini-value{font-size:24px;font-weight:800;color:#16212b}
+.mini-sub{font-size:12px;color:#7a8c9d;margin-top:4px}
+.ai-card{background:linear-gradient(135deg,#eef4ff,#edf2ff);border:1px solid #cbd7f7;border-radius:16px;padding:16px 18px;margin-bottom:18px;color:#2f3f9c}
+.ai-card strong{display:block;margin-bottom:6px}
+.summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.summary-card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 8px 24px rgba(15,23,42,.05)}
+.summary-card .label{font-size:12px;color:#60758a;margin-bottom:8px}
+.summary-card .value{font-size:20px;font-weight:800;line-height:1.45;color:#16212b}
+.summary-card .sub{font-size:13px;color:#60758a;margin-top:8px;line-height:1.6}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:18px}
+.kpi-card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 8px 24px rgba(15,23,42,.05);border-top:4px solid #2563a6}
+.kpi-card.warn{border-top-color:#dc2626}
+.kpi-card.success{border-top-color:#16a34a}
+.kpi-card.watch{border-top-color:#d97706}
+.kpi-val{font-size:30px;font-weight:800;color:#16212b;line-height:1.2}
+.kpi-label{font-size:13px;color:#516577;margin-top:6px;font-weight:700}
+.kpi-sub{font-size:12px;color:#7a8c9d;margin-top:4px;line-height:1.6}
+.priority-card{padding:18px;margin-bottom:18px}
+.priority-card h3,.chart-card h3,.table-header h3{font-size:16px;color:#223142}
+.priority-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+.priority-item{border:1px solid #e2e8f0;border-radius:14px;padding:14px;background:#f8fbfd}
+.priority-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:8px}
+.priority-title{font-size:15px;font-weight:800;color:#16212b;line-height:1.5}
+.priority-badge{background:#fff0d9;color:#9a5a00;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.priority-meta{font-size:12px;color:#60758a;margin-bottom:8px}
+.priority-desc{font-size:13px;line-height:1.7;color:#314455;margin-bottom:8px}
+.priority-trigger{font-size:12px;color:#7a8c9d;line-height:1.6}
+.empty-state{padding:16px;border-radius:12px;background:#f8fbfd;color:#60758a;font-size:13px}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.chart-card{padding:18px}
+.chart-card h3{margin-bottom:16px}
+.bar-chart{display:flex;align-items:flex-end;gap:18px;height:190px;padding-top:8px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.bar-fill{width:54px;border-radius:10px 10px 0 0;transition:height .6s ease;min-height:6px}
+.bar-label{font-size:12px;color:#60758a;margin-top:10px;text-align:center;line-height:1.5}
+.bar-val{font-size:11px;color:#7a8c9d;margin-bottom:6px}
+.pie-container{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.pie{width:150px;height:150px;border-radius:50%;background:conic-gradient({{PIE_GRADIENT}});flex-shrink:0}
+.pie-legend{display:flex;flex-direction:column;gap:10px;min-width:180px}
+.pie-item{display:flex;align-items:center;gap:8px;font-size:13px}
+.pie-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+.pie-count{color:#60758a;font-size:12px;margin-left:auto}
+.explainer{padding:14px;border-radius:12px;background:#f8fbfd;border:1px solid #e2e8f0}
+.explainer table{width:100%;border-collapse:collapse;font-size:13px}
+.explainer td{padding:8px 0;border-bottom:1px dashed #dde5ec}
+.explainer td:first-child{color:#60758a;width:160px}
+.explainer tr:last-child td{border-bottom:none}
+.table-card{overflow:hidden;margin-bottom:18px}
+.table-header{padding:16px 18px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.table-tools{display:flex;gap:8px;align-items:center}
+.search-box{padding:8px 12px;border:1px solid #d7e2eb;border-radius:10px;font-size:13px;width:220px;outline:none}
+.search-box:focus{border-color:#2563a6;box-shadow:0 0 0 3px rgba(37,99,166,.12)}
+.pagination{display:flex;justify-content:center;align-items:center;gap:8px;padding:16px}
+.pagination button{padding:7px 14px;border:1px solid #d7e2eb;border-radius:8px;background:#fff;cursor:pointer;font-size:13px}
+.pagination button:hover:not(:disabled){background:#f5f8fb}
+.pagination button:disabled{opacity:.4;cursor:default}
+.page-info{font-size:13px;color:#60758a}
+table.data-table{width:100%;border-collapse:collapse;font-size:12px}
+table.data-table th{background:#f8fbfd;padding:11px 12px;text-align:left;font-weight:700;color:#33485c;border-bottom:2px solid #e2e8f0;cursor:pointer;user-select:none;white-space:nowrap}
+table.data-table th:hover{background:#edf4f9}
+table.data-table th .sort-arrow{font-size:10px;margin-left:4px;opacity:.4}
+table.data-table th.sorted .sort-arrow{opacity:1}
+table.data-table td{padding:10px 12px;border-bottom:1px solid #eef3f7;color:#33485c;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table.data-table tr:hover{background:#f8fbfd}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700}
+.badge-待处理{background:#ffe1e1;color:#b12626}
+.badge-处理中{background:#fff0d9;color:#9a5a00}
+.badge-已关闭{background:#d9f5e5;color:#19633c}
+.badge-高风险{background:#ffe1e1;color:#b12626}
+.badge-一般风险{background:#fff0d9;color:#9a5a00}
+.badge-低风险{background:#e3efff;color:#225ea8}
+.detail-row{display:none}
+.detail-row.open{display:table-row}
+.detail-row td{background:#f8fbfd;padding:16px 20px!important;max-width:none!important;white-space:normal!important}
+.detail-card{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.detail-section{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px}
+.detail-section h4{font-size:13px;color:#4a5f73;margin:0 0 10px 0;border-bottom:1px solid #e2e8f0;padding-bottom:8px}
+.field{display:flex;justify-content:space-between;padding:4px 0;font-size:12px;gap:12px}
+.fkey{color:#60758a}
+.fval{color:#16212b;font-weight:600;text-align:right}
+.timeline-mini{font-size:12px}
+.tm-item{padding:6px 0 6px 16px;border-left:2px solid #d7e2eb;position:relative}
+.tm-item::before{content:'';position:absolute;left:-5px;top:10px;width:8px;height:8px;border-radius:50%;background:#2563a6}
+.task-row{cursor:pointer}
+.task-row:hover{background:#ebf4ff!important}
+.task-row.expanded{background:#ebf4ff!important}
+pre{font-size:12px;color:#33485c;line-height:1.8;white-space:pre-wrap;font-family:'SF Mono',Monaco,monospace}
+@media(max-width:1024px){.hero,.summary-grid,.chart-row{grid-template-columns:1fr}.priority-list{grid-template-columns:1fr}}
+@media(max-width:768px){.content{padding:16px}.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bar-fill{width:38px}.search-box{width:100%}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1>农牧AI · {{WORKFLOW_NAME}}</h1>
+      <div class="meta">版本 {{WORKFLOW_VERSION}} | 运行 ID: {{RUN_ID}} | 生成时间: {{NOW}}</div>
+    </div>
+    <div class="header-actions">
+      <a class="header-link" href="http://127.0.0.1:8080/">返回首页</a>
+      <a class="header-link" href="http://127.0.0.1:8080/reports">报告列表</a>
+      <a class="header-link" href="http://127.0.0.1:8080/api/reports/latest">最新报告</a>
+    </div>
+  </div>
+</div>
+<div class="template-alert">
+  <strong>这是报告模板文件，不是最终报告。</strong>
+  你现在看到的 `{{...}}` 是待替换占位符。请改为打开
+  <a href="http://127.0.0.1:8080/reports">报告列表</a>
+  或
+  <a href="http://127.0.0.1:8080/api/reports/latest">最新报告</a>。
+</div>
+<script>
+(function(){
+  if (document.title.indexOf('{{' + 'WORKFLOW_NAME}}') !== -1) {
+    document.documentElement.classList.add('template-mode');
+  }
+})();
+</script>
+<div class="nav">
+  <div class="nav-tab active" onclick="switchTab('overview',this)">一眼看懂</div>
+  <div class="nav-tab" onclick="switchTab('tasks',this)">任务清单</div>
+  <div class="nav-tab" onclick="switchTab('feedback',this)">处置回写</div>
+  <div class="nav-tab" onclick="switchTab('timeline',this)">流转日志</div>
+  <div class="nav-tab" onclick="switchTab('environment',this)">环境数据</div>
+  <div class="nav-tab" onclick="switchTab('log',this)">执行日志</div>
+</div>
+<div class="content">
+
+<div id="page-overview" class="page active">
+  <div class="hero">
+    <div class="hero-card">
+      <div class="eyebrow">一句话结论</div>
+      <div class="hero-title">{{EXEC_SUMMARY}}</div>
+      <div class="hero-desc">{{EXEC_REASON}}</div>
+      <div class="hero-tags">
+        <span class="pill {{RISK_CLASS}}">{{RISK_LABEL}}</span>
+        <span class="pill">{{MAIN_ALERT}}</span>
+        <span class="pill">{{FARM_COUNT}} 个农场 / {{BARN_COUNT}} 个圈舍</span>
+      </div>
+    </div>
+    <div class="mini-grid">
+      <div class="mini-item">
+        <div class="mini-label">还需要继续处理</div>
+        <div class="mini-value">{{PENDING_TASKS}}</div>
+        <div class="mini-sub">待处理 + 处理中任务数</div>
+      </div>
+      <div class="mini-item">
+        <div class="mini-label">已经完成闭环</div>
+        <div class="mini-value">{{CLOSED}}</div>
+        <div class="mini-sub">已关闭任务数</div>
+      </div>
+      <div class="mini-item">
+        <div class="mini-label">平均处理时长</div>
+        <div class="mini-value">{{AVG_TIME}} 分钟</div>
+        <div class="mini-sub">从创建到关闭的平均耗时</div>
+      </div>
+    </div>
+  </div>
+
+  {{AI_HTML}}
+
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="label">现在最该做什么</div>
+      <div class="value">{{NEXT_ACTION}}</div>
+      <div class="sub">先按这个动作继续推进，最快能把当前报告里的重点问题看完。</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">影响范围</div>
+      <div class="value">{{FARM_COUNT}} 个农场 / {{BARN_COUNT}} 个圈舍</div>
+      <div class="sub">这是本次任务覆盖到的现场范围。</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">最主要的问题</div>
+      <div class="value">{{MAIN_ALERT}}</div>
+      <div class="sub">这是本次出现次数最多的问题类型。</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">高风险任务</div>
+      <div class="value">{{HIGH_COUNT}} 个</div>
+      <div class="sub">高风险任务建议优先处理，再看一般风险。</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-val">{{ENV_COUNT}}</div>
+      <div class="kpi-label">关联数据记录</div>
+      <div class="kpi-sub">本次报告引用的环境数据条数</div>
+    </div>
+    <div class="kpi-card warn">
+      <div class="kpi-val">{{TOTAL_TASKS}}</div>
+      <div class="kpi-label">生成任务数</div>
+      <div class="kpi-sub">高风险 {{HIGH_COUNT}} 个，一般风险 {{MEDIUM_COUNT}} 个</div>
+    </div>
+    <div class="kpi-card success">
+      <div class="kpi-val">{{CLOSE_RATE}}%</div>
+      <div class="kpi-label">闭环完成率</div>
+      <div class="kpi-sub">已关闭 {{CLOSED}} 个，总计 {{TOTAL_TASKS}} 个</div>
+    </div>
+    <div class="kpi-card watch">
+      <div class="kpi-val">{{PENDING_TASKS}}</div>
+      <div class="kpi-label">未闭环任务</div>
+      <div class="kpi-sub">处理中 {{IN_PROGRESS}} 个，待处理 {{OPEN_COUNT}} 个</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">{{STATE_COUNT}}</div>
+      <div class="kpi-label">状态流转次数</div>
+      <div class="kpi-sub">任务从创建到关闭总共发生的状态变化次数</div>
+    </div>
+  </div>
+
+  <div class="priority-card">
+    <h3>优先跟进任务</h3>
+    <div class="priority-list">{{PRIORITY_TASKS}}</div>
+  </div>
+
+  <div class="chart-row">
+    <div class="chart-card">
+      <h3>任务现在处于什么状态</h3>
+      <div class="pie-container">
+        <div class="pie"></div>
+        <div class="pie-legend">{{PIE_LEGEND}}</div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3>问题严重程度</h3>
+      <div class="bar-chart">{{SEVERITY_BARS}}</div>
+    </div>
+  </div>
+
+  <div class="chart-row">
+    <div class="chart-card">
+      <h3>最常见的问题类型</h3>
+      <div class="bar-chart">{{TYPE_BARS}}</div>
+    </div>
+    <div class="chart-card">
+      <h3>这些数字怎么理解</h3>
+      <div class="explainer">
+        <table>
+          <tr><td>生成任务数</td><td><strong>{{TOTAL_TASKS}}</strong> 个，表示系统认为需要跟进的异常事件数量。</td></tr>
+          <tr><td>闭环完成率</td><td><strong>{{CLOSE_RATE}}%</strong>，越高说明处置越完整。</td></tr>
+          <tr><td>未闭环任务</td><td><strong>{{PENDING_TASKS}}</strong> 个，表示现在仍需继续跟进。</td></tr>
+          <tr><td>影响范围</td><td>涉及 <strong>{{FARM_COUNT}}</strong> 个农场、<strong>{{BARN_COUNT}}</strong> 个圈舍。</td></tr>
+          <tr><td>最主要的问题</td><td><strong>{{MAIN_ALERT}}</strong>。</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="page-tasks" class="page">
+  <div class="table-card">
+    <div class="table-header">
+      <h3>任务清单（<span id="task-count">{{TOTAL_TASKS}}</span>）</h3>
+      <div class="table-tools"><input class="search-box" id="task-search" placeholder="搜索任务、圈舍、负责人..." oninput="filterTable('task')"></div>
+    </div>
+    <div style="overflow-x:auto"><table class="data-table" id="task-table"><thead id="task-thead"></thead><tbody id="task-tbody"></tbody></table></div>
+    <div class="pagination" id="task-pagination"></div>
+  </div>
+</div>
+
+<div id="page-feedback" class="page">
+  <div class="table-card">
+    <div class="table-header">
+      <h3>处置回写记录</h3>
+      <div class="table-tools"><input class="search-box" id="feedback-search" placeholder="搜索处置结果、操作人..." oninput="filterTable('feedback')"></div>
+    </div>
+    <div style="overflow-x:auto"><table class="data-table" id="feedback-table"><thead id="feedback-thead"></thead><tbody id="feedback-tbody"></tbody></table></div>
+    <div class="pagination" id="feedback-pagination"></div>
+  </div>
+</div>
+
+<div id="page-timeline" class="page">
+  <div class="table-card">
+    <div class="table-header">
+      <h3>状态流转日志（<span id="state-count">{{STATE_COUNT}}</span> 条）</h3>
+      <div class="table-tools"><input class="search-box" id="state-search" placeholder="搜索状态、备注..." oninput="filterTable('state')"></div>
+    </div>
+    <div style="overflow-x:auto"><table class="data-table" id="state-table"><thead id="state-thead"></thead><tbody id="state-tbody"></tbody></table></div>
+    <div class="pagination" id="state-pagination"></div>
+  </div>
+</div>
+
+<div id="page-environment" class="page">
+  <div class="table-card">
+    <div class="table-header"><h3>环境数据</h3></div>
+    <div style="overflow-x:auto"><table class="data-table" id="env-table"><thead id="env-thead"></thead><tbody id="env-tbody"></tbody></table></div>
+    <div class="pagination" id="env-pagination"></div>
+  </div>
+</div>
+
+<div id="page-log" class="page">
+  <div class="table-card">
+    <div class="table-header"><h3>工作流执行日志</h3></div>
+    <div style="padding:16px 20px"><pre>{{LOG_TEXT}}</pre></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+var REPORT_TEMPLATE_MODE = document.documentElement.classList.contains('template-mode');
+var TASKS = REPORT_TEMPLATE_MODE ? [] : JSON.parse('{{TASKS_JSON}}');
+var STATE_HISTORY = REPORT_TEMPLATE_MODE ? [] : JSON.parse('{{STATE_JSON}}');
+var ENV_ROWS = REPORT_TEMPLATE_MODE ? [] : JSON.parse('{{ENV_JSON}}');
+
+var STATUS_LABELS = {OPEN:'待处理',IN_PROGRESS:'处理中',CLOSED:'已关闭'};
+var SEVERITY_LABELS = {HIGH:'高风险',MEDIUM:'一般风险',LOW:'低风险'};
+var ALERT_LABELS = {
+  AMMONIA_HIGH:'氨气过高',
+  HEAT_STRESS:'热应激',
+  PIG_HEAT_STRESS:'猪舍热应激',
+  POULTRY_AMMONIA:'家禽舍氨气异常',
+  POULTRY_MORTALITY:'家禽死亡率异常',
+  MORTALITY:'死亡率异常',
+  MORTALITY_HIGH:'死亡率异常',
+  EGG_DROP:'产蛋下降',
+  FEED_LOW:'采食量偏低',
+  WATER_LOW:'饮水异常'
+};
+
+function escapeHtml(value){
+  return String(value == null ? '' : value)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
+}
+function renderText(value){
+  return escapeHtml(value == null || value === '' ? '-' : value);
+}
+function labelStatus(value){return STATUS_LABELS[value]||value||'-'}
+function labelSeverity(value){return SEVERITY_LABELS[value]||value||'-'}
+function labelAlertType(value){
+  if(!value) return '-';
+  if(ALERT_LABELS[value]) return ALERT_LABELS[value];
+  return String(value).split('_').filter(Boolean).join(' / ');
+}
+function statusBadge(value){
+  var label=labelStatus(value);
+  var cls={'待处理':'badge-待处理','处理中':'badge-处理中','已关闭':'badge-已关闭'}[label]||'';
+  return '<span class="badge '+cls+'">'+escapeHtml(label)+'</span>';
+}
+function severityBadge(value){
+  var label=labelSeverity(value);
+  var cls={'高风险':'badge-高风险','一般风险':'badge-一般风险','低风险':'badge-低风险'}[label]||'';
+  return '<span class="badge '+cls+'">'+escapeHtml(label)+'</span>';
+}
+
+function switchTab(name, el){
+  document.querySelectorAll('.nav-tab').forEach(function(t){t.classList.remove('active')});
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+  el.classList.add('active');
+  document.getElementById('page-'+name).classList.add('active');
+}
+
+var tableConfigs = {
+  task: {
+    data: TASKS,
+    columns: ['title','farm_id','barn_id','alert_type','severity','status','assignee','suggestion','result','created_at'],
+    labels: {title:'任务',farm_id:'农场',barn_id:'圈舍',alert_type:'问题类型',severity:'风险等级',status:'状态',assignee:'负责人',suggestion:'建议动作',result:'处置结果',created_at:'创建时间'},
+    renderCell: function(col,val,row){
+      if(col==='status') return statusBadge(val);
+      if(col==='severity') return severityBadge(val);
+      if(col==='alert_type') return renderText(labelAlertType(val));
+      return renderText(val);
+    },
+    pageSize: 20
+  },
+  feedback: {
+    data: TASKS.map(function(t){return {title:t.title,task_id:t.task_id,farm_id:t.farm_id,barn_id:t.barn_id,alert_type:t.alert_type,severity:t.severity,status:t.status,result:t.result,action_taken:t.action_taken,operator:t.operator,closed_at:t.closed_at}}),
+    columns: ['title','farm_id','barn_id','alert_type','severity','status','action_taken','operator','closed_at'],
+    labels: {title:'任务',farm_id:'农场',barn_id:'圈舍',alert_type:'问题类型',severity:'风险等级',status:'状态',action_taken:'处理动作',operator:'操作人',closed_at:'关闭时间'},
+    renderCell: function(col,val){
+      if(col==='status') return statusBadge(val);
+      if(col==='severity') return severityBadge(val);
+      if(col==='alert_type') return renderText(labelAlertType(val));
+      return renderText(val);
+    },
+    pageSize: 20
+  },
+  state: {
+    data: STATE_HISTORY,
+    columns: ['task_id','from','to','timestamp','operator','note'],
+    labels: {task_id:'任务ID',from:'原状态',to:'新状态',timestamp:'时间',operator:'操作人',note:'说明'},
+    renderCell: function(col,val){
+      if(col==='from' || col==='to') return val ? statusBadge(val) : '-';
+      return renderText(val);
+    },
+    pageSize: 30
+  },
+  env: {
+    data: ENV_ROWS,
+    columns: ENV_ROWS.length>0?Object.keys(ENV_ROWS[0]):['说明'],
+    labels: {},
+    renderCell: function(col,val){return renderText(val)},
+    pageSize: 30
+  }
+};
+
+var tableState = {};
+Object.keys(tableConfigs).forEach(function(k){
+  tableState[k] = {sortCol:null,sortDir:'asc',search:'',page:1,filteredData:null};
+});
+
+function initTable(name){
+  var cfg = tableConfigs[name];
+  var st = tableState[name];
+  var thead = document.getElementById(name+'-thead');
+  thead.innerHTML = cfg.columns.map(function(c){
+    return '<th onclick="sortTable(\''+name+'\',\''+c+'\')" id="th-'+name+'-'+c+'">'+(cfg.labels[c]||c)+' <span class="sort-arrow">⇅</span></th>';
+  }).join('');
+  st.filteredData = [].concat(cfg.data);
+  renderPage(name);
+}
+
+function getFiltered(name){
+  var cfg = tableConfigs[name];
+  var st = tableState[name];
+  var searchEl = document.getElementById(name+'-search');
+  var q = searchEl?searchEl.value.toLowerCase():'';
+  if(q!==st.search){st.page=1;st.search=q;}
+  var data = [].concat(cfg.data);
+  if(q) data = data.filter(function(r){
+    return cfg.columns.some(function(c){return String(r[c]||'').toLowerCase().indexOf(q)>=0});
+  });
+  if(st.sortCol){
+    data.sort(function(a,b){
+      var va=a[st.sortCol]||'', vb=b[st.sortCol]||'';
+      if(typeof va==='number') return st.sortDir==='asc'?va-vb:vb-va;
+      return st.sortDir==='asc'?String(va).localeCompare(String(vb)):String(vb).localeCompare(String(va));
+    });
+  }
+  st.filteredData = data;
+  return data;
+}
+
+function renderPage(name){
+  var cfg = tableConfigs[name];
+  var st = tableState[name];
+  var data = getFiltered(name);
+  var ps = cfg.pageSize;
+  var totalPages = Math.ceil(data.length/ps)||1;
+  if(st.page>totalPages) st.page=totalPages;
+  var start = (st.page-1)*ps;
+  var pageData = data.slice(start,start+ps);
+  var tbody = document.getElementById(name+'-tbody');
+
+  if(name==='task'){
+    tbody.innerHTML = pageData.map(function(r,i){
+      var ridx = start+i;
+      var cells = cfg.columns.map(function(c){return '<td>'+cfg.renderCell(c,r[c],r)+'</td>'}).join('');
+      return '<tr class="task-row" onclick="toggleTaskDetail('+ridx+',this)" data-idx="'+ridx+'">'+cells+'</tr>'+
+             '<tr class="detail-row" id="detail-'+ridx+'"><td colspan="'+cfg.columns.length+'"><div class="detail-card">'+buildTaskDetail(r)+'</div></td></tr>';
+    }).join('');
+  }else{
+    tbody.innerHTML = pageData.map(function(r){
+      return '<tr>'+cfg.columns.map(function(c){return '<td>'+cfg.renderCell(c,r[c],r)+'</td>'}).join('')+'</tr>';
+    }).join('');
+  }
+
+  var pag = document.getElementById(name+'-pagination');
+  pag.innerHTML = '<button onclick="goPage(\''+name+'\','+(st.page-1)+')" '+(st.page<=1?'disabled':'')+'>上一页</button>'+
+    '<span class="page-info">第 '+st.page+' / '+totalPages+' 页（共 '+data.length+' 条）</span>'+
+    '<button onclick="goPage(\''+name+'\','+(st.page+1)+')" '+(st.page>=totalPages?'disabled':'')+'>下一页</button>';
+
+  cfg.columns.forEach(function(c){
+    var th = document.getElementById('th-'+name+'-'+c);
+    if(th){
+      if(c===st.sortCol) th.classList.add('sorted'); else th.classList.remove('sorted');
+      var arrow = th.querySelector('.sort-arrow');
+      if(arrow) arrow.textContent = c===st.sortCol?(st.sortDir==='asc'?'▲':'▼'):'⇅';
+    }
+  });
+}
+
+function goPage(name,page){
+  var st = tableState[name];
+  var totalPages = Math.ceil(getFiltered(name).length/tableConfigs[name].pageSize)||1;
+  st.page = Math.max(1,Math.min(page,totalPages));
+  renderPage(name);
+}
+
+function sortTable(name,col){
+  var st = tableState[name];
+  if(st.sortCol===col) st.sortDir=st.sortDir==='asc'?'desc':'asc';
+  else {st.sortCol=col;st.sortDir='asc';}
+  st.page=1;
+  renderPage(name);
+}
+
+function filterTable(name){
+  tableState[name].page=1;
+  renderPage(name);
+}
+
+function toggleTaskDetail(idx,rowEl){
+  var detailEl = document.getElementById('detail-'+idx);
+  if(!detailEl) return;
+  var isOpen = detailEl.classList.contains('open');
+  document.querySelectorAll('.detail-row.open').forEach(function(d){d.classList.remove('open')});
+  document.querySelectorAll('.task-row.expanded').forEach(function(r){r.classList.remove('expanded')});
+  if(!isOpen){
+    detailEl.classList.add('open');
+    rowEl.classList.add('expanded');
+  }
+}
+
+function buildTaskDetail(t){
+  var history = STATE_HISTORY.filter(function(h){return h.task_id===t.task_id});
+  var timelineHtml = history.map(function(h){
+    return '<div class="tm-item"><div style="font-size:11px;color:#7a8c9d">'+renderText(h.timestamp)+'</div>'+
+           statusBadge(h.to)+
+           ' <span style="color:#60758a">'+renderText(h.operator)+'</span>'+
+           '<div style="color:#7a8c9d;font-size:11px">'+renderText(h.note)+'</div></div>';
+  }).join('');
+  if(!timelineHtml) timelineHtml = '<p style="color:#7a8c9d">暂无流转记录</p>';
+
+  return '<div class="detail-section"><h4>任务基本信息</h4>'+
+    '<div class="field"><span class="fkey">任务ID</span><span class="fval">'+renderText(t.task_id)+'</span></div>'+
+    '<div class="field"><span class="fkey">任务名称</span><span class="fval">'+renderText(t.title)+'</span></div>'+
+    '<div class="field"><span class="fkey">状态</span><span class="fval">'+statusBadge(t.status)+'</span></div>'+
+    '<div class="field"><span class="fkey">风险等级</span><span class="fval">'+severityBadge(t.severity)+'</span></div>'+
+    '<div class="field"><span class="fkey">问题类型</span><span class="fval">'+renderText(labelAlertType(t.alert_type))+'</span></div>'+
+    '<div class="field"><span class="fkey">农场 / 圈舍</span><span class="fval">'+renderText(t.farm_id)+' / '+renderText(t.barn_id)+'</span></div>'+
+    '</div>'+
+    '<div class="detail-section"><h4>执行信息</h4>'+
+    '<div class="field"><span class="fkey">负责人</span><span class="fval">'+renderText(t.assignee)+'</span></div>'+
+    '<div class="field"><span class="fkey">操作人</span><span class="fval">'+renderText(t.operator)+'</span></div>'+
+    '<div class="field"><span class="fkey">建议动作</span><span class="fval">'+renderText(t.suggestion)+'</span></div>'+
+    '<div class="field"><span class="fkey">处置结果</span><span class="fval">'+renderText(t.result)+'</span></div>'+
+    '<div class="field"><span class="fkey">处置措施</span><span class="fval">'+renderText(t.action_taken)+'</span></div>'+
+    '</div>'+
+    '<div class="detail-section"><h4>时间信息</h4>'+
+    '<div class="field"><span class="fkey">创建时间</span><span class="fval">'+renderText(t.created_at)+'</span></div>'+
+    '<div class="field"><span class="fkey">开始处理</span><span class="fval">'+renderText(t.in_progress_at)+'</span></div>'+
+    '<div class="field"><span class="fkey">关闭时间</span><span class="fval">'+renderText(t.closed_at)+'</span></div>'+
+    '<div class="field"><span class="fkey">最后更新</span><span class="fval">'+renderText(t.updated_at)+'</span></div>'+
+    '</div>'+
+    '<div class="detail-section" style="grid-column:1/-1"><h4>状态流转时间线</h4><div class="timeline-mini">'+timelineHtml+'</div></div>';
+}
+
+Object.keys(tableConfigs).forEach(initTable);
+</script>
+</body>
+</html>

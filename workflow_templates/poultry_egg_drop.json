@@ -1,0 +1,129 @@
+{
+  "workflow_id": "poultry-egg-drop-v1",
+  "version": "1.0.0",
+  "name": "家禽产蛋下降处置流程",
+  "description": "产蛋量异常下降时自动触发调查与处置流程",
+  "category": "alert_response",
+  "publish_status": "published",
+  "parameters": {
+    "egg_threshold_normal": 4550,
+    "egg_threshold_severe": 4400,
+    "assignee": "家禽-营养与健康主管",
+    "feedback_close_rate": 0.75
+  },
+  "nodes": [
+    {
+      "id": "trigger_egg",
+      "type": "trigger",
+      "label": "产蛋下降触发",
+      "config": {
+        "source": "feeding",
+        "field": "egg_production",
+        "comparison": "lt",
+        "threshold": "${parameters.egg_threshold_normal}",
+        "output_context_key": "alerts",
+        "livestock": "poultry"
+      }
+    },
+    {
+      "id": "classify",
+      "type": "condition",
+      "label": "严重程度",
+      "config": {
+        "field": "egg_production",
+        "branches": {
+          "SEVERE": {
+            "comparison": "lt",
+            "value": "${parameters.egg_threshold_severe}"
+          },
+          "MODERATE": {
+            "default": true
+          }
+        }
+      }
+    },
+    {
+      "id": "task_severe",
+      "type": "task",
+      "label": "严重产蛋下降",
+      "config": {
+        "severity": "HIGH",
+        "assignee": "${parameters.assignee}",
+        "title_template": "产蛋严重下降紧急调查",
+        "suggestion": "检查饲料配方与品质；排查疾病(ND/IB/EDS)；检查光照程序；检测饮水质量。",
+        "output_context_key": "tasks"
+      }
+    },
+    {
+      "id": "task_moderate",
+      "type": "task",
+      "label": "中度产蛋下降",
+      "config": {
+        "severity": "MEDIUM",
+        "assignee": "${parameters.assignee}",
+        "title_template": "产蛋下降常规调查",
+        "suggestion": "复核光照时长；检查饲料更换记录；观察鸡群应激状态。",
+        "output_context_key": "tasks"
+      }
+    },
+    {
+      "id": "feedback",
+      "type": "writeback",
+      "label": "调查回写",
+      "config": {
+        "close_rate": "${parameters.feedback_close_rate}",
+        "actions": [
+          "检查饲料",
+          "排查疾病",
+          "调整光照",
+          "水质检测"
+        ],
+        "output_context_key": "feedback"
+      }
+    },
+    {
+      "id": "report",
+      "type": "report",
+      "label": "生成报告",
+      "config": {
+        "format": "html",
+        "title": "产蛋下降调查处置报告",
+        "include_sections": [
+          "summary",
+          "tasks",
+          "feedback",
+          "feeding_data"
+        ],
+        "output_dir": "output/reports/"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "trigger_egg",
+      "to": "classify"
+    },
+    {
+      "from": "classify",
+      "to": "task_severe",
+      "condition": "SEVERE"
+    },
+    {
+      "from": "classify",
+      "to": "task_moderate",
+      "condition": "MODERATE"
+    },
+    {
+      "from": "task_severe",
+      "to": "feedback"
+    },
+    {
+      "from": "task_moderate",
+      "to": "feedback"
+    },
+    {
+      "from": "feedback",
+      "to": "report"
+    }
+  ]
+}

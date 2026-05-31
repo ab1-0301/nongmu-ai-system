@@ -1,0 +1,86 @@
+{
+  "version": "1",
+  "updated": "20260523_111749_670423",
+  "workflows": [
+    {
+      "workflow_id": "ammonia-alert-v1",
+      "version": "1.0.0",
+      "name": "氨气超标处置流程",
+      "category": "alert_response",
+      "file": "ammonia_alert.json",
+      "published": true
+    },
+    {
+      "workflow_id": "ammonia-alert-test",
+      "version": "1.0.0",
+      "name": "氨气超标处置(混合状态测试)",
+      "category": "alert_response",
+      "file": "ammonia_alert_test.json",
+      "published": true
+    },
+    {
+      "workflow_id": "ammonia-deepseek-v1",
+      "version": "1.0.0",
+      "name": "氨气超标检测(DeepSeek AI分析)",
+      "category": "alert_response",
+      "file": "ammonia_deepseek.json",
+      "published": true
+    },
+    {
+      "workflow_id": "ammonia-statistical-v1",
+      "version": "1.0.0",
+      "name": "氨气超标检测(统计模型Z-score)",
+      "category": "alert_response",
+      "file": "ammonia_statistical.json",
+      "published": true
+    },
+    {
+      "workflow_id": "heat-stress-v1",
+      "version": "1.0.0",
+      "name": "热应激风险处置流程",
+      "category": "alert_response",
+      "file": "heat_stress.json",
+      "published": true
+    },
+    {
+      "workflow_id": "multi-farm-alert",
+      "version": "1.0.0",
+      "name": "南坡养殖场氨气监控(FARM-002)",
+      "category": "alert_response",
+      "file": "multi_farm_alert.json",
+      "published": true
+    },
+    {
+      "workflow_id": "poultry-ammonia-v1",
+      "version": "1.0.0",
+      "name": "家禽氨气超标处置流程",
+      "category": "alert_response",
+      "file": "poultry_ammonia.json",
+      "published": true
+    },
+    {
+      "workflow_id": "poultry-egg-drop-v1",
+      "version": "1.0.0",
+      "name": "家禽产蛋下降处置流程",
+      "category": "alert_response",
+      "file": "poultry_egg_drop.json",
+      "published": true
+    },
+    {
+      "workflow_id": "poultry-env-risk-v1",
+      "version": "1.0.0",
+      "name": "家禽环境综合风险处置流程",
+      "category": "alert_response",
+      "file": "poultry_env_risk.json",
+      "published": true
+    },
+    {
+      "workflow_id": "poultry-mortality-v1",
+      "version": "1.0.0",
+      "name": "家禽死亡率异常处置流程",
+      "category": "alert_response",
+      "file": "poultry_mortality.json",
+      "published": true
+    }
+  ]
+}

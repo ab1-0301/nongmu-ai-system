@@ -1,0 +1,22 @@
+[
+  {
+    "ingestion_id": "69de5bb8",
+    "source_type": "manual",
+    "source_id": "manual-2026-05-30T19:58:06",
+    "ingested_at": "2026-05-30T19:58:06",
+    "date": "",
+    "farm_id": "FARM-001",
+    "barn_id": "BARN-001",
+    "livestock": "pig",
+    "temp_out_c": 0.0,
+    "rh_out_pct": 0.0,
+    "wind_out_m_s": 0.0,
+    "rain_mm": 0.0,
+    "temp_in_c": 24,
+    "rh_in_pct": 66,
+    "ammonia_ppm": 10,
+    "heat_index_proxy": 0.0,
+    "co2_ppm": null,
+    "light_hours": null
+  }
+]

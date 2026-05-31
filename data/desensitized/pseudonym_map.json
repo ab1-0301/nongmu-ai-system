@@ -1,0 +1,10 @@
+{
+  "farm_id": {
+    "FARM-001": "FARM-b04f24",
+    "FARM-POULTRY-001": "FARM-bb9a5b"
+  },
+  "barn_id": {
+    "BARN-001": "BARN-e3cbb7",
+    "BARN-P001": "BARN-e029a0"
+  }
+}

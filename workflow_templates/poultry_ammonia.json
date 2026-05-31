@@ -1,0 +1,144 @@
+{
+  "workflow_id": "poultry-ammonia-v1",
+  "version": "1.0.0",
+  "name": "家禽氨气超标处置流程",
+  "description": "蛋鸡舍氨气浓度超标时自动生成处置任务并追踪闭环",
+  "category": "alert_response",
+  "publish_status": "published",
+  "parameters": {
+    "ammonia_threshold_medium": 15.0,
+    "ammonia_threshold_high": 22.0,
+    "assignee": "家禽-环境调控员",
+    "feedback_close_rate": 0.85
+  },
+  "nodes": [
+    {
+      "id": "trigger_ammonia",
+      "type": "trigger",
+      "label": "氨气数据触发",
+      "config": {
+        "source": "environment_readings",
+        "field": "ammonia_ppm",
+        "comparison": "gte",
+        "threshold": "${parameters.ammonia_threshold_medium}",
+        "output_context_key": "alerts",
+        "livestock": "poultry"
+      }
+    },
+    {
+      "id": "classify_severity",
+      "type": "condition",
+      "label": "严重程度分级",
+      "config": {
+        "field": "ammonia_ppm",
+        "branches": {
+          "HIGH": {
+            "comparison": "gte",
+            "value": "${parameters.ammonia_threshold_high}"
+          },
+          "MEDIUM": {
+            "default": true
+          }
+        }
+      }
+    },
+    {
+      "id": "gen_task_high",
+      "type": "task",
+      "label": "生成HIGH级任务",
+      "config": {
+        "severity": "HIGH",
+        "assignee": "${parameters.assignee}",
+        "title_template": "鸡舍氨气紧急处置（HIGH）",
+        "suggestion": "立即启动强排风；检查粪带运转；开启侧墙风机。",
+        "output_context_key": "tasks"
+      }
+    },
+    {
+      "id": "gen_task_medium",
+      "type": "task",
+      "label": "生成MEDIUM级任务",
+      "config": {
+        "severity": "MEDIUM",
+        "assignee": "${parameters.assignee}",
+        "title_template": "鸡舍氨气常规处置（MEDIUM）",
+        "suggestion": "增加通风频率；清理垫料；检查氨气传感器校准。",
+        "output_context_key": "tasks"
+      }
+    },
+    {
+      "id": "notify_high",
+      "type": "notification",
+      "label": "紧急通知",
+      "config": {
+        "channels": [
+          "system_log"
+        ],
+        "level": "HIGH",
+        "message_template": "🚨 鸡舍氨气严重超标! 浓度={value}ppm, 圈舍={barn_id}"
+      }
+    },
+    {
+      "id": "simulate_feedback",
+      "type": "writeback",
+      "label": "模拟处置回写",
+      "config": {
+        "close_rate": "${parameters.feedback_close_rate}",
+        "actions": [
+          "通风排氨",
+          "清理粪带",
+          "检查风机"
+        ],
+        "output_context_key": "feedback"
+      }
+    },
+    {
+      "id": "generate_report",
+      "type": "report",
+      "label": "生成处置报告",
+      "config": {
+        "format": "html",
+        "title": "家禽氨气超标处置报告",
+        "include_sections": [
+          "summary",
+          "tasks",
+          "feedback",
+          "environment_data"
+        ],
+        "output_dir": "output/reports/"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "trigger_ammonia",
+      "to": "classify_severity"
+    },
+    {
+      "from": "classify_severity",
+      "to": "gen_task_high",
+      "condition": "HIGH"
+    },
+    {
+      "from": "classify_severity",
+      "to": "gen_task_medium",
+      "condition": "MEDIUM"
+    },
+    {
+      "from": "gen_task_high",
+      "to": "notify_high"
+    },
+    {
+      "from": "notify_high",
+      "to": "simulate_feedback"
+    },
+    {
+      "from": "gen_task_medium",
+      "to": "simulate_feedback"
+    },
+    {
+      "from": "simulate_feedback",
+      "to": "generate_report"
+    }
+  ]
+}

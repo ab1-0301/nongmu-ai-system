@@ -1,0 +1,128 @@
+{
+  "workflow_id": "heat-stress-v1",
+  "version": "1.0.0",
+  "name": "热应激风险处置流程",
+  "description": "当热应激指数超标时, 生成降温处置任务, 调整饲喂计划, 模拟场长回写",
+  "category": "alert_response",
+  "publish_status": "published",
+  "parameters": {
+    "heat_threshold_medium": 8.5,
+    "heat_threshold_high": 9.5,
+    "assignee": "场长-环境调控",
+    "feed_adjustment": true,
+    "feedback_close_rate": 0.85
+  },
+  "nodes": [
+    {
+      "id": "trigger_heat",
+      "type": "trigger",
+      "label": "热应激数据触发",
+      "description": "从环境读数中检测热应激风险",
+      "config": {
+        "source": "environment_readings",
+        "field": "heat_index_proxy",
+        "comparison": "gte",
+        "threshold": "${parameters.heat_threshold_medium}",
+        "output_context_key": "alerts"
+      }
+    },
+    {
+      "id": "classify_severity",
+      "type": "condition",
+      "label": "严重程度分级",
+      "config": {
+        "field": "heat_index_proxy",
+        "branches": {
+          "HIGH": {
+            "comparison": "gte",
+            "value": "${parameters.heat_threshold_high}"
+          },
+          "MEDIUM": {
+            "default": true
+          }
+        }
+      }
+    },
+    {
+      "id": "cooling_task",
+      "type": "task",
+      "label": "降温处置任务",
+      "description": "热应激 → 启动降温措施",
+      "config": {
+        "severity_from_branch": true,
+        "assignee": "${parameters.assignee}",
+        "title_template": "热应激风险处置",
+        "suggestion": "启动降温/通风计划; 调整饲喂时间至早/晚凉爽时段; 检查供水系统",
+        "output_context_key": "tasks"
+      }
+    },
+    {
+      "id": "feed_advice",
+      "type": "ai",
+      "label": "饲喂调整建议",
+      "description": "AI: 根据热应激程度给出饲喂调整建议",
+      "config": {
+        "mode": "rule",
+        "rules": {
+          "HIGH": "建议: 减少白天投喂量30%, 增加早晚投喂; 添加电解质至饮水",
+          "MEDIUM": "建议: 调整投喂时间至清晨5:00-7:00; 监控采食量变化"
+        },
+        "output_context_key": "ai_advice"
+      }
+    },
+    {
+      "id": "simulate_feedback",
+      "type": "writeback",
+      "label": "模拟处置回写",
+      "config": {
+        "close_rate": "${parameters.feedback_close_rate}",
+        "actions": [
+          "启动降温",
+          "调整饲喂",
+          "检查供水"
+        ],
+        "output_context_key": "feedback"
+      }
+    },
+    {
+      "id": "generate_report",
+      "type": "report",
+      "label": "生成处置报告",
+      "config": {
+        "format": "html",
+        "title": "热应激风险处置报告",
+        "include_sections": [
+          "summary",
+          "tasks",
+          "ai_advice",
+          "feedback",
+          "environment_data"
+        ],
+        "output_dir": "output/reports/"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "trigger_heat",
+      "to": "classify_severity"
+    },
+    {
+      "from": "classify_severity",
+      "to": "cooling_task",
+      "condition": null
+    },
+    {
+      "from": "cooling_task",
+      "to": "feed_advice"
+    },
+    {
+      "from": "feed_advice",
+      "to": "simulate_feedback"
+    },
+    {
+      "from": "simulate_feedback",
+      "to": "generate_report"
+    }
+  ]
+}

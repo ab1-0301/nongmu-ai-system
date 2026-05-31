@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>农牧AI · 全部工作流汇总</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:#f0f2f5;color:#333;min-height:100vh}
+.header{background:linear-gradient(135deg,#1a365d,#2b6cb0);color:#fff;padding:32px}
+.header h1{font-size:28px;margin-bottom:8px}
+.header .meta{font-size:14px;opacity:.8}
+.content{max-width:1000px;margin:0 auto;padding:32px 24px}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:32px}
+.kpi-card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06);border-left:4px solid #2b6cb0}
+.kpi-card .kpi-val{font-size:36px;font-weight:700;color:#1a202c}
+.kpi-card .kpi-label{font-size:13px;color:#718096;margin-top:4px}
+.section-title{font-size:18px;color:#1a202c;margin:32px 0 16px 0;padding-bottom:8px;border-bottom:2px solid #e2e8f0}
+.wf-card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06);border-left:5px solid #2b6cb0;margin-bottom:12px}
+.wf-card.error{background:#fff5f5}
+.wf-card .wf-name{font-size:15px;font-weight:600;margin-bottom:8px}
+.wf-card .wf-stats{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#718096}
+.wf-card .wf-stats span{background:#f7fafc;padding:4px 12px;border-radius:6px}
+.wf-card .wf-error{color:#c53030;font-size:13px;margin-top:4px}
+.file-list{background:#fff;border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.file-list h3{font-size:15px;margin-bottom:12px}
+.file-list a{display:block;padding:6px 0;color:#2b6cb0;text-decoration:none;font-size:13px;border-bottom:1px solid #f7fafc}
+.file-list a:hover{color:#1a365d;text-decoration:underline}
+.file-list a::before{content:'📄 '}
+footer{text-align:center;padding:32px;color:#a0aec0;font-size:12px}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>🐄 农牧AI · 全部工作流运行汇总</h1>
+  <div class="meta">运行时间: 2026-05-26 19:34:02 | 运行 ID: 20260526_193402</div>
+</div>
+<div class="content">
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-val">10</div><div class="kpi-label">工作流</div></div>
+    <div class="kpi-card"><div class="kpi-val">655</div><div class="kpi-label">任务总数</div></div>
+    <div class="kpi-card" style="border-left-color:#38a169"><div class="kpi-val">552</div><div class="kpi-label">已关闭任务</div></div>
+    <div class="kpi-card" style="border-left-color:#dd6b20"><div class="kpi-val">1862</div><div class="kpi-label">状态流转次数</div></div>
+    <div class="kpi-card" style="border-left-color:#805ad5"><div class="kpi-val">84.3%</div><div class="kpi-label">总闭环率</div></div>
+  </div>
+
+  <div class="section-title">📋 工作流执行详情</div>
+  
+            <div class="wf-card" style="border-left-color:#2b6cb0">
+              <div class="wf-name">✅ 氨气超标处置流程</div>
+              <div class="wf-stats">
+                <span>📋 118 任务</span>
+                <span>✅ 107 已关闭</span>
+                <span>📊 90.7% 闭环率</span>
+                <span>🔄 343 次流转</span>
+              </div>
+            </div>
+            <div class="wf-card" style="border-left-color:#38a169">
+              <div class="wf-name">✅ 氨气超标处置(混合状态测试)</div>
+              <div class="wf-stats">
+                <span>📋 118 任务</span>
+                <span>✅ 71 已关闭</span>
+                <span>📊 60.2% 闭环率</span>
+                <span>🔄 307 次流转</span>
+              </div>
+            </div>
+            <div class="wf-card" style="border-left-color:#dd6b20">
+              <div class="wf-name">✅ 氨气超标检测(DeepSeek AI分析)</div>
+              <div class="wf-stats">
+                <span>📋 118 任务</span>
+                <span>✅ 107 已关闭</span>
+                <span>📊 90.7% 闭环率</span>
+                <span>🔄 343 次流转</span>
+              </div>
+            </div>
+            <div class="wf-card" style="border-left-color:#805ad5">
+              <div class="wf-name">✅ 氨气超标检测(统计模型Z-score)</div>
+              <div class="wf-stats">
+                <span>📋 118 任务</span>
+                <span>✅ 107 已关闭</span>
+                <span>📊 90.7% 闭环率</span>
+                <span>🔄 343 次流转</span>
+              </div>
+            </div>
+            <div class="wf-card" style="border-left-color:#e53e3e">
+              <div class="wf-name">✅ 热应激风险处置流程</div>
+              <div class="wf-stats">
+                <span>📋 41 任务</span>
+                <span>✅ 38 已关闭</span>
+                <span>📊 92.7% 闭环率</span>
+                <span>🔄 120 次流转</span>
+              </div>
+            </div>
+            <div class="wf-card" style="border-left-color:#2b6cb0">
+              <div class="wf-name">✅ 南坡养殖场氨气监控(FARM-002)</div>
+              <div class="wf-stats">
+                <span>📋 39 任务</span>
+                <span>✅ 33 已关闭</span>
+                <span>📊 84.6% 闭环率</span>
+                <span>🔄 111 次流转</span>
+              </div>
+            </div>
+            <div class="wf-card" style="border-left-color:#38a169">
+              <div class="wf-name">✅ 家禽氨气超标处置流程</div>
+              <div class="wf-stats">
+                <span>📋 24 任务</span>
+                <span>✅ 22 已关闭</span>
+                <span>📊 91.7% 闭环率</span>
+                <span>🔄 70 次流转</span>
+              </div>
+            </div>
+            <div class="wf-card" style="border-left-color:#dd6b20">
+              <div class="wf-name">✅ 家禽产蛋下降处置流程</div>
+              <div class="wf-stats">
+                <span>📋 10 任务</span>
+                <span>✅ 8 已关闭</span>
+                <span>📊 80.0% 闭环率</span>
+                <span>🔄 28 次流转</span>
+              </div>
+            </div>
+            <div class="wf-card" style="border-left-color:#805ad5">
+              <div class="wf-name">✅ 家禽环境综合风险处置流程</div>
+              <div class="wf-stats">
+                <span>📋 54 任务</span>
+                <span>✅ 48 已关闭</span>
+                <span>📊 88.9% 闭环率</span>
+                <span>🔄 156 次流转</span>
+              </div>
+            </div>
+            <div class="wf-card" style="border-left-color:#e53e3e">
+              <div class="wf-name">✅ 家禽死亡率异常处置流程</div>
+              <div class="wf-stats">
+                <span>📋 15 任务</span>
+                <span>✅ 11 已关闭</span>
+                <span>📊 73.3% 闭环率</span>
+                <span>🔄 41 次流转</span>
+              </div>
+            </div>
+
+  <div class="section-title">📂 生成的报告文件</div>
+  <div class="file-list">
+    <h3>本汇总报告</h3>
+    <a href="summary_20260526_193402.html">summary_20260526_193402.html</a>
+    <h3 style="margin-top:16px">各工作流看板（在 reports/ 目录）</h3>
+    <p style="color:#718096;font-size:13px">每个工作流会生成独立的交互式看板，包含任务列表、回写记录、流转日志、环境数据等。</p>
+  </div>
+</div>
+<footer>农牧AI智能分析与流程编排系统 · Demo 汇总报告 · 自动生成</footer>
+</body>
+</html>

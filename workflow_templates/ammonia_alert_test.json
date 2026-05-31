@@ -1,0 +1,150 @@
+{
+  "workflow_id": "ammonia-alert-test",
+  "version": "1.0.0",
+  "name": "氨气超标处置(混合状态测试)",
+  "description": "当检测到氨气浓度超标时, 自动生成处置任务并推送给运维人员, 模拟回写处理结果",
+  "category": "alert_response",
+  "publish_status": "published",
+  "parameters": {
+    "ammonia_threshold_medium": 12.0,
+    "ammonia_threshold_high": 14.0,
+    "assignee": "运维-通风设备",
+    "feedback_close_rate": 0.65
+  },
+  "nodes": [
+    {
+      "id": "trigger_ammonia",
+      "type": "trigger",
+      "label": "氨气数据触发",
+      "description": "从环境读数中检测氨气超标",
+      "config": {
+        "source": "environment_readings",
+        "field": "ammonia_ppm",
+        "comparison": "gte",
+        "threshold": "${parameters.ammonia_threshold_medium}",
+        "output_context_key": "alerts"
+      }
+    },
+    {
+      "id": "classify_severity",
+      "type": "condition",
+      "label": "严重程度分级",
+      "description": "根据氨气浓度分 HIGH/MEDIUM",
+      "config": {
+        "field": "ammonia_ppm",
+        "branches": {
+          "HIGH": {
+            "comparison": "gte",
+            "value": "${parameters.ammonia_threshold_high}"
+          },
+          "MEDIUM": {
+            "default": true
+          }
+        }
+      }
+    },
+    {
+      "id": "gen_task_high",
+      "type": "task",
+      "label": "生成HIGH级任务",
+      "description": "严重氨气超标 → 紧急处置任务",
+      "config": {
+        "severity": "HIGH",
+        "assignee": "${parameters.assignee}",
+        "title_template": "氨气超标紧急处置（HIGH）",
+        "suggestion": "立即启动强排风, 检查粪污清理系统, 检查风机运行状态",
+        "output_context_key": "tasks"
+      }
+    },
+    {
+      "id": "gen_task_medium",
+      "type": "task",
+      "label": "生成MEDIUM级任务",
+      "description": "轻度氨气超标 → 常规检查任务",
+      "config": {
+        "severity": "MEDIUM",
+        "assignee": "${parameters.assignee}",
+        "title_template": "氨气超标常规处置（MEDIUM）",
+        "suggestion": "增加通风频率, 检查氨气传感器, 安排粪污清理计划",
+        "output_context_key": "tasks"
+      }
+    },
+    {
+      "id": "notify_high",
+      "type": "notification",
+      "label": "紧急通知",
+      "description": "HIGH级告警需即时通知",
+      "config": {
+        "channels": [
+          "system_log"
+        ],
+        "level": "HIGH",
+        "message_template": "🚨 氨气严重超标! 浓度={value}ppm, 圈舍={barn_id}, 已自动生成紧急处置任务 {task_ids}"
+      }
+    },
+    {
+      "id": "simulate_feedback",
+      "type": "writeback",
+      "label": "模拟处置回写",
+      "description": "Demo: 模拟现场人员处置确认",
+      "config": {
+        "close_rate": "${parameters.feedback_close_rate}",
+        "actions": [
+          "通风排氨",
+          "检查粪污",
+          "风机检修"
+        ],
+        "output_context_key": "feedback"
+      }
+    },
+    {
+      "id": "generate_report",
+      "type": "report",
+      "label": "生成处置报告",
+      "description": "汇总本次处置情况输出报告",
+      "config": {
+        "format": "html",
+        "title": "氨气超标处置报告",
+        "include_sections": [
+          "summary",
+          "tasks",
+          "feedback",
+          "environment_data"
+        ],
+        "output_dir": "output/reports/"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "trigger_ammonia",
+      "to": "classify_severity"
+    },
+    {
+      "from": "classify_severity",
+      "to": "gen_task_high",
+      "condition": "HIGH"
+    },
+    {
+      "from": "classify_severity",
+      "to": "gen_task_medium",
+      "condition": "MEDIUM"
+    },
+    {
+      "from": "gen_task_high",
+      "to": "notify_high"
+    },
+    {
+      "from": "notify_high",
+      "to": "simulate_feedback"
+    },
+    {
+      "from": "gen_task_medium",
+      "to": "simulate_feedback"
+    },
+    {
+      "from": "simulate_feedback",
+      "to": "generate_report"
+    }
+  ]
+}

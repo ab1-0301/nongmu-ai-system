@@ -1,0 +1,2 @@
+ingestion_id,source_type,source_id,ingested_at,date,farm_id,barn_id,livestock,feed_kg,water_l,mortality_count,egg_production,avg_egg_weight_g,feed_conversion_g_per_egg
+b2767f3b,manual,manual-2026-05-23T18:08:32,2026-05-23T18:08:32,2026-05-23,FARM-API-001,BARN-API-001,pig,1200,2900,0,,,

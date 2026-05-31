@@ -1,0 +1,40 @@
+{
+  "run_id": "20260530_203111_759411",
+  "workflow_id": "ammonia-deepseek-v1",
+  "workflow_name": "氨气超标检测(DeepSeek AI分析)",
+  "version": "1.0.0",
+  "executed_nodes": [
+    "trigger_ammonia",
+    "classify_severity",
+    "ai_deepseek",
+    "gen_task_high",
+    "gen_task_medium",
+    "notify_high",
+    "simulate_feedback",
+    "generate_report"
+  ],
+  "task_center_stats": {
+    "total": 118,
+    "by_status": {
+      "OPEN": 0,
+      "IN_PROGRESS": 11,
+      "CLOSED": 107
+    },
+    "by_severity": {
+      "HIGH": 83,
+      "MEDIUM": 35
+    },
+    "by_alert_type": {
+      "AMMONIA_HIGH": 118
+    },
+    "close_rate": 90.7,
+    "avg_disposition_minutes": 0.0
+  },
+  "counts": {
+    "tasks": 118,
+    "state_transitions": 343
+  },
+  "status": "completed",
+  "started_at": "2026-05-30T20:31:11",
+  "finished_at": "2026-05-30T20:31:20"
+}

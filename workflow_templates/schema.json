@@ -1,0 +1,110 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "农牧AI 工作流模板 DSL",
+  "type": "object",
+  "required": [
+    "workflow_id",
+    "version",
+    "name",
+    "nodes",
+    "edges"
+  ],
+  "properties": {
+    "workflow_id": {
+      "type": "string",
+      "description": "唯一标识, 如 ammonia-alert-v1"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "alert_response",
+        "monitoring",
+        "reporting",
+        "maintenance"
+      ]
+    },
+    "publish_status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "published",
+        "deprecated"
+      ],
+      "default": "draft"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "config"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "trigger",
+              "condition",
+              "ai",
+              "notification",
+              "approval",
+              "task",
+              "writeback",
+              "report"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "config": {
+            "type": "object"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "to"
+        ],
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "condition": {
+            "type": "string",
+            "description": "条件分支: 'on_true' / 'on_false' / always"
+          }
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "description": "可配置参数, 运行时可覆盖"
+    }
+  }
+}
