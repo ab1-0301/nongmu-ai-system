@@ -6,7 +6,7 @@
 import csv, os, sys, json
 
 # 确保路径
-U300 = "/Users/sudai/Projects/农牧AI系统"
+from app.core.config import BASE_DIR as U300
 sys.path.insert(0, os.path.join(U300, "demo_app"))
 sys.path.insert(0, os.path.join(U300, "backend"))
 

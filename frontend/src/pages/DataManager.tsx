@@ -32,7 +32,7 @@ function matchFilter(name: string, filterId: string) {
  return ext === `.${filterId}`
 }
 
-export default function DataManager() {
+export default function DataManager({ onUploadDone }: { onUploadDone?: (info: any) => void } = {}) {
  const [sources, setSources] = useState<DataSource[]>([])
  const [selectedDS, setSelectedDS] = useState('')
  const [selectedFile, setSelectedFile] = useState('')
@@ -52,6 +52,9 @@ export default function DataManager() {
  const [sourceFilter, setSourceFilter] = useState('all')
  const [searchText, setSearchText] = useState('')
  const [agentAnalysis, setAgentAnalysis] = useState<AutoAnalysis | null>(null)
+  const [wfRunning, setWfRunning] = useState(false)
+  const [wfResult, setWfResult] = useState<any>(null)
+  const [wfError, setWfError] = useState('')
  const [sensorForm, setSensorForm] = useState({
  dataset: 'uploads',
  livestock: 'pig',
@@ -83,7 +86,23 @@ export default function DataManager() {
  api.data.desensitizedList().then(setDesensitized).catch(() => {})
  }, [])
 
- const currentFormat = FORMAT_OPTIONS.find(item => item.id === uploadMode) || FORMAT_OPTIONS[0]
+ const handleRunWorkflow = async () => {
+    const wfId = agentAnalysis?.match?.workflow_id
+    if (!wfId) return
+    setWfRunning(true)
+    setWfError('')
+    setWfResult(null)
+    try {
+      const result = await api.workflows.run(wfId)
+      setWfResult(result)
+    } catch (e: any) {
+      setWfError(e.message || '执行失败')
+    } finally {
+      setWfRunning(false)
+    }
+  }
+
+  const currentFormat = FORMAT_OPTIONS.find(item => item.id === uploadMode) || FORMAT_OPTIONS[0]
 
  const filteredSources = useMemo(() => {
  const query = searchText.trim().toLowerCase()
@@ -338,7 +357,7 @@ export default function DataManager() {
  )}
  {agentAnalysis.drift.opt_id && agentAnalysis.drift.status !== 'auto_evolved' && (
  <div style={{ fontSize: 13, color: '#6b8a7a' }}>
- 优化提案: {agentAnalysis.drift.opt_id} → 去 <a href="/agents"style={{ color: '#1a6b5b' }}> Agent进化</a> 审批
+ 优化提案: {agentAnalysis.drift.opt_id} → 去 <a href="/workbench"style={{ color: '#1a6b5b' }}> Agent进化</a> 审批
  </div>
  )}
  </div>
@@ -368,6 +387,64 @@ export default function DataManager() {
  )}
  </div>
  )}
+
+    {/* ── 一键执行 + 查看报告 ── */}
+    {agentAnalysis?.match?.workflow_id && (
+      <div style={{ display: 'flex', gap: 12, marginTop: 16, flexWrap: 'wrap', alignItems: 'center' }}>
+        <button
+          className="btn btn-primary"
+          onClick={handleRunWorkflow}
+          disabled={wfRunning}
+          style={{
+            background: wfRunning ? '#94a3b8' : 'linear-gradient(135deg, #1a6b5b, #2d8a76)',
+            border: 'none', padding: '10px 24px', borderRadius: 10, fontWeight: 700, fontSize: 14,
+          }}
+        >
+          {wfRunning ? '⏳ 执行中...' : '⚡ 一键执行匹配工作流'}
+        </button>
+        <a
+          href="/data-center"
+          style={{
+            padding: '10px 20px', borderRadius: 10, border: '1.5px solid #c5ddd5',
+            background: '#fff', color: '#1a6b5b', fontWeight: 600, fontSize: 14,
+            textDecoration: 'none', transition: 'all .2s',
+          }}
+        >
+           查看报告和历史
+        </a>
+        <span style={{ fontSize: 12, color: '#6b8a7a' }}>
+          匹配工作流: <code>{agentAnalysis?.match?.workflow_id}</code>
+          {(agentAnalysis?.match?.score ?? 0) > 0 && ` (相似度 ${((agentAnalysis?.match?.score ?? 0) * 100).toFixed(0)}%)`}
+        </span>
+      </div>
+    )}
+
+    {/* 执行结果 */}
+    {wfResult && (
+      <div style={{
+        marginTop: 12, padding: '14px 18px', borderRadius: 10,
+        background: wfResult.success ? '#f0fdf4' : '#fef2f2',
+        border: `1px solid ${wfResult.success ? '#86efac' : '#fca5a5'}`,
+      }}>
+        <div style={{ fontWeight: 600, fontSize: 14, color: wfResult.success ? '#065f46' : '#991b1b', marginBottom: 6 }}>
+          {wfResult.success ? '✅ 工作流执行成功' : '⚠️ 执行完成（有异常）'}
+        </div>
+        <div style={{ fontSize: 13, color: '#4a6355', lineHeight: 1.8 }}>
+          {wfResult.total_tasks !== undefined && <div>生成任务: <strong>{wfResult.total_tasks}</strong> 个</div>}
+          {wfResult.closed !== undefined && <div>已闭环: <strong>{wfResult.closed}</strong> 个</div>}
+          {wfResult.close_rate !== undefined && <div>闭环率: <strong>{wfResult.close_rate}%</strong></div>}
+          {wfResult.message && <div style={{ marginTop: 4 }}>{wfResult.message}</div>}
+        </div>
+      </div>
+    )}
+    {wfError && (
+      <div style={{
+        marginTop: 12, padding: '10px 14px', borderRadius: 10,
+        background: '#fef2f2', border: '1px solid #fca5a5', fontSize: 13, color: '#991b1b',
+      }}>
+        ❌ 执行失败: {wfError}
+      </div>
+    )}
 
  <div className="card">
  <div className="card-header">

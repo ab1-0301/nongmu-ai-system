@@ -309,1041 +309,620 @@ function parseFieldValue(schema: FieldSchema, raw: string) {
  return raw
 }
 
+
+// ── 管道视图渲染器 ──
+
+
 function createPresetNodes(preset: QuickPreset) {
- const nodes = preset.nodes.map((node, index) => ({
- id: `preset_${index}`,
- type: node.type,
- label: node.label,
- config: {
- ...cloneDefaultConfig(node.type),
- ...(node.config ?? {}),
- },
- }))
- return layoutNodes(nodes)
+  return preset.nodes.map((node, index) => ({
+    id: `preset_${index}`,
+    type: node.type,
+    label: node.label,
+    x: 0,
+    y: 0,
+    config: { ...(DEFAULT_NODE_CONFIG[node.type] || {}), ...(node.config || {}) },
+  }))
+}
+
+const PipelineNode = ({
+  node, index, nodes, edges, isSelected, isAffected,
+  onSelect, onDelete, onReorder,
+}: {
+  node: WorkflowNode; index: number; nodes: WorkflowNode[]; edges: WorkflowEdge[];
+  isSelected: boolean; isAffected: boolean;
+  onSelect: () => void; onDelete: () => void;
+  onReorder: (dragIdx: number, dropIdx: number) => void;
+}) => {
+  const meta = getNodeMeta(node.type)
+  const [dragOver, setDragOver] = useState(false)
+
+  // 找到以当前节点为起点的边
+  const outgoingEdges = edges.filter(e => e.from === node.id)
+  const mainEdge = outgoingEdges.find(e => !e.condition)
+  const branchEdges = outgoingEdges.filter(e => e.condition)
+
+  return (
+    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 0 }}>
+      {/* 节点卡片 */}
+      <div
+        draggable
+        onDragStart={e => { e.dataTransfer.setData('text/plain', String(index)); e.dataTransfer.effectAllowed = 'move' }}
+        onDragOver={e => { e.preventDefault(); setDragOver(true) }}
+        onDragLeave={() => setDragOver(false)}
+        onDrop={e => {
+          e.preventDefault(); setDragOver(false)
+          const fromIdx = parseInt(e.dataTransfer.getData('text/plain'))
+          if (!isNaN(fromIdx) && fromIdx !== index) onReorder(fromIdx, index)
+        }}
+        onClick={onSelect}
+        style={{
+          width: 120, padding: '10px 8px', borderRadius: 10, cursor: 'pointer', textAlign: 'center',
+          background: isSelected ? meta.bg : isAffected ? '#fffbe6' : '#fff',
+          border: isSelected ? `2px solid ${meta.color}` : isAffected ? '2px solid #dd6b20' : '1.5px solid #dde5e1',
+          boxShadow: isSelected ? `0 0 0 3px ${meta.color}22` : dragOver ? '0 0 0 3px rgba(107,70,193,0.25)' : '0 1px 3px rgba(0,0,0,0.06)',
+          transition: 'all 0.2s', position: 'relative', flexShrink: 0,
+        }}
+      >
+        <div style={{ fontSize: 20 }}>{meta.icon}</div>
+        <div style={{ fontWeight: 700, color: meta.color, fontSize: 12, marginTop: 2 }}>{node.label}</div>
+        <div style={{ fontSize: 9, color: '#6b8a7a', marginTop: 2 }}>{meta.label}</div>
+        {isAffected && <div style={{ fontSize: 8, color: '#dd6b20', fontWeight: 600 }}>需调整</div>}
+        <button
+          onClick={e => { e.stopPropagation(); onDelete() }}
+          style={{ position: 'absolute', top: -6, right: -6, width: 18, height: 18, borderRadius: 9,
+            border: '1px solid #e53e3e', background: '#fff5f5', color: '#e53e3e', fontSize: 10, cursor: 'pointer', lineHeight: '14px', padding: 0 }}
+        ></button>
+      </div>
+
+      {/* 箭头连接器（仅对非最后节点，且有出边时显示） */}
+      {(mainEdge || branchEdges.length > 0) && (
+        <PipelineConnector nodeId={node.id} edges={edges} nodes={nodes} />
+      )}
+    </div>
+  )
+}
+
+const PipelineConnector = ({ nodeId, edges, nodes }: { nodeId: string; edges: WorkflowEdge[]; nodes: WorkflowNode[] }) => {
+  const outgoingEdges = edges.filter(e => e.from === nodeId)
+  if (outgoingEdges.length === 0) return null
+
+  const mainEdge = outgoingEdges.find(e => !e.condition)
+  const branchEdges = outgoingEdges.filter(e => e.condition)
+
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      width: 50, flexShrink: 0, position: 'relative', flexDirection: 'column',
+    }}>
+      {/* 主线箭头 */}
+      {mainEdge && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 0 }}>
+          <div style={{ width: 32, height: 2, background: '#1a6b5b', borderRadius: 1 }} />
+          <div style={{
+            width: 0, height: 0, borderTop: '5px solid transparent',
+            borderBottom: '5px solid transparent', borderLeft: '7px solid #1a6b5b',
+          }} />
+        </div>
+      )}
+      {/* 分支线 */}
+      {branchEdges.map((e, i) => (
+        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 2, marginTop: 4 }}>
+          <span style={{
+            fontSize: 8, color: '#1a6b5b', background: '#e6f4f1',
+            padding: '0 4px', borderRadius: 3, fontWeight: 600,
+          }}>{e.condition || ''}</span>
+          <div style={{ width: 24, height: 1.5, background: '#b0bdb5' }} />
+          <div style={{
+            width: 0, height: 0, borderTop: '4px solid transparent',
+            borderBottom: '4px solid transparent', borderLeft: '6px solid #b0bdb5',
+          }} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+const PIPE_NODE_STYLE: CSSProperties = {
+  background: '#f7fafc', border: '2px dashed #b0bdb5', borderRadius: 10,
+  padding: '14px 12px', cursor: 'pointer', textAlign: 'center', color: '#6b8a7a',
+  transition: 'all 0.2s', flexShrink: 0, width: 100,
 }
 
 export default function WorkflowEditor() {
- const [wfList, setWfList] = useState<WorkflowInfo[]>([])
- const [selectedId, setSelectedId] = useState('')
- const [template, setTemplate] = useState<WorkflowTemplate | null>(null)
- const [nodes, setNodes] = useState<WorkflowNode[]>([])
- const [edges, setEdges] = useState<WorkflowEdge[]>([])
- const [selectedNodeId, setSelectedNodeId] = useState('')
- const [status, setStatus] = useState('')
- const [showCreate, setShowCreate] = useState(false)
- const [newName, setNewName] = useState('')
- const [newDesc, setNewDesc] = useState('')
- const [newLivestock, setNewLivestock] = useState('pig')
- const [newType, setNewType] = useState('trigger')
- const [newLabel, setNewLabel] = useState('')
- const [editLabel, setEditLabel] = useState('')
- const [draftConfig, setDraftConfig] = useState<Record<string, any>>({})
- const [advancedConfigText, setAdvancedConfigText] = useState('{}')
- const [showAdvancedConfig, setShowAdvancedConfig] = useState(false)
- const [edgeFrom, setEdgeFrom] = useState('')
- const [edgeTo, setEdgeTo] = useState('')
- const [edgeCondition, setEdgeCondition] = useState('')
- const [importing, setImporting] = useState(false)
- const [running, setRunning] = useState(false)
- const [runResult, setRunResult] = useState<any>(null)
- const [autoConnect, setAutoConnect] = useState(true)
- const uploadRef = useRef<HTMLInputElement | null>(null)
+  const [searchParams] = useSearchParams()
+  const compareOptId = searchParams.get('compare') || ''
+  const outerWFId = searchParams.get('loadWF') || ''
 
- // ── 对比视图 ──
- const [searchParams] = useSearchParams()
- const compareOptId = searchParams.get('compare') || ''
- const [compareData, setCompareData] = useState<CompareData | null>(null)
- const [compareLoading, setCompareLoading] = useState(false)
- const [compareError, setCompareError] = useState('')
- const [compareApproving, setCompareApproving] = useState(false)
+  const [wfList, setWfList] = useState<WorkflowInfo[]>([])
+  const [selectedId, setSelectedId] = useState('')
+  const [nodes, setNodes] = useState<WorkflowNode[]>([])
+  const [edges, setEdges] = useState<WorkflowEdge[]>([])
+  const [selectedNodeId, setSelectedNodeId] = useState('')
+  const [status, setStatus] = useState('')
+  const [running, setRunning] = useState(false)
+  const [runResult, setRunResult] = useState<any>(null)
+  const [newType, setNewType] = useState('trigger')
+  const [newLabel, setNewLabel] = useState('')
+  const [newLivestock, setNewLivestock] = useState('pig')
+  const [showAdvancedConfig, setShowAdvancedConfig] = useState(false)
+  const [advancedConfigText, setAdvancedConfigText] = useState('')
+  const [importing, setImporting] = useState(false)
+  const uploadRef = useRef<HTMLInputElement>(null)
 
- const selectedNode = nodes.find(node => node.id === selectedNodeId) || null
- const selectedMeta = selectedNode ? getNodeMeta(selectedNode.type) : null
- const selectedFields = useMemo(
- () => (selectedNode ? NODE_FIELD_SCHEMAS[selectedNode.type] ?? [] : []),
- [selectedNode],
- )
+  // compare view
+  const [compareData, setCompareData] = useState<CompareData | null>(null)
+  const [compareLoading, setCompareLoading] = useState(false)
+  const [compareError, setCompareError] = useState('')
+  const [compareApproving, setCompareApproving] = useState(false)
 
- useEffect(() => {
- refreshList()
- }, [])
+  const selectedNode = nodes.find(n => n.id === selectedNodeId)
+  const selectedMeta = selectedNode ? getNodeMeta(selectedNode.type) : null
+  const selectedFields = selectedNode ? (NODE_FIELD_SCHEMAS[selectedNode.type] ?? []) : []
 
- // 监听来自 Workbench 的外部工作流载入请求
- useEffect(() => {
- const handler = (e: Event) => {
- const detail = (e as CustomEvent).detail
- if (detail?.template) {
- const t = detail.template
- setTemplate(t)
- setNodes(normalizeNodes(t.nodes || []))
- setEdges(t.edges || [])
- setSelectedId(t.workflow_id || '')
- setSelectedNodeId('')
- setStatus(` 已载入进化结果: ${t.name || t.workflow_id}`)
- }
- }
- window.addEventListener('workbench-load-wf', handler)
- return () => window.removeEventListener('workbench-load-wf', handler)
- }, [])
+  // 编辑用
+  const [editLabel, setEditLabel] = useState('')
+  const [draftConfig, setDraftConfig] = useState<Record<string, any>>({})
 
- // 加载对比数据
- useEffect(() => {
- if (!compareOptId) {
- setCompareData(null)
- return
- }
- setCompareLoading(true)
- setCompareError('')
- api.agents.compare(compareOptId).then(data => {
- setCompareData(data)
- // 如果有当前工作流，自动加载到编辑器中
- if (data.current_workflow?.workflow_id) {
- setSelectedId(data.current_workflow.workflow_id)
- setTemplate(data.current_workflow)
- setNodes(normalizeNodes(data.current_workflow.nodes || []))
- setEdges(data.current_workflow.edges || [])
- setStatus(` 对比模式: ${data.optimization.drift_summary}`)
- }
- }).catch(err => {
- setCompareError(err.message)
- }).finally(() => {
- setCompareLoading(false)
- })
- }, [compareOptId])
+  useEffect(() => { fetchWfList() }, [])
 
- // 处理对比面板中的操作
- const handleCompareApprove = async () => {
- if (!compareData) return
- setCompareApproving(true)
- try {
- await api.agents.approveOpt(compareData.optimization.opt_id)
- setStatus(' 已批准优化，AI 正在生成新工作流...')
- setCompareData(null)
- await refreshList()
- setStatus(' 优化已应用，请刷新列表查看新工作流')
- } catch (e: any) {
- setCompareError(e.message)
- } finally {
- setCompareApproving(false)
- }
- }
+  useEffect(() => {
+    const h = (e: CustomEvent) => {
+      const t = e.detail?.template
+      if (t) setNodesAndEdges(t.nodes, t.edges, t)
+    }
+    window.addEventListener('workbench-load-wf', h as any)
+    return () => window.removeEventListener('workbench-load-wf', h as any)
+  }, [])
 
- const handleCompareReject = async () => {
- if (!compareData) return
- try {
- await api.agents.rejectOpt(compareData.optimization.opt_id)
- setStatus(' 已拒绝优化提案')
- setCompareData(null)
- } catch (e: any) {
- setCompareError(e.message)
- }
- }
+  // compare view logic
+  useEffect(() => {
+    if (!compareOptId) return
+    setCompareLoading(true); setCompareError('')
+    api.agents.compare(compareOptId)
+      .then(d => { setCompareData(d); setCompareLoading(false) })
+      .catch(e => { setCompareError(e.message || '加载失败'); setCompareLoading(false) })
+  }, [compareOptId])
 
- const closeCompare = () => {
- setCompareData(null)
- // 清除 URL 参数
- const newParams = new URLSearchParams(searchParams)
- newParams.delete('compare')
- const newUrl = newParams.toString()
- ? `${window.location.pathname}?${newParams}`
- : window.location.pathname
- window.history.replaceState({}, '', newUrl)
- }
+  // auto-load from URL
+  useEffect(() => {
+    if (!outerWFId) return
+    loadWF(outerWFId)
+  }, [outerWFId])
 
- useEffect(() => {
- if (!selectedNode) return
- const nextConfig = structuredClone(selectedNode.config ?? {})
- setEditLabel(selectedNode.label || '')
- setDraftConfig(nextConfig)
- setAdvancedConfigText(JSON.stringify(nextConfig, null, 2))
- }, [selectedNode])
+  // node selected → update draft config
+  useEffect(() => {
+    if (selectedNode) {
+      setEditLabel(selectedNode.label)
+      setDraftConfig({ ...selectedNode.config })
+      setAdvancedConfigText(JSON.stringify(selectedNode.config, null, 2))
+    }
+  }, [selectedNodeId])
 
- const refreshList = async () => {
- try {
- setWfList(await api.workflows.list())
- } catch {
- setWfList([])
- }
- }
+  const fetchWfList = async () => {
+    try { const ws = await api.workflows.list(); setWfList(ws || []) } catch {}
+  }
 
- const loadWF = async (wfId: string) => {
- setSelectedId(wfId)
- try {
- const loaded = await api.workflows.get(wfId)
- setTemplate(loaded)
- setNodes(normalizeNodes(loaded.nodes || []))
- setEdges(loaded.edges || [])
- setSelectedNodeId('')
- setStatus(` 已加载: ${loaded.name}`)
- } catch (e: any) {
- setStatus(' 加载失败: ' + e.message)
- }
- }
+  const loadWF = async (id: string) => {
+    try {
+      const t = await api.workflows.get(id)
+      setSelectedId(id)
+      setNodesAndEdges(t.nodes || [], t.edges || [], t)
+      setNewLivestock(t.livestock || 'pig')
+    } catch (e: any) {
+      setStatus(' 加载失败: ' + e.message)
+    }
+  }
 
- const createWorkflow = async () => {
- if (!newName.trim()) {
- setStatus(' 请输入名称')
- return
- }
- try {
- const created = await api.workflows.create({
- name: newName,
- description: newDesc,
- livestock: newLivestock,
- nodes,
- edges,
- })
- setStatus(` 已创建: ${created.name}`)
- setShowCreate(false)
- setNewName('')
- setNewDesc('')
- await refreshList()
- await loadWF(created.workflow_id)
- } catch (e: any) {
- setStatus(' 创建失败: ' + e.message)
- }
- }
+  const setNodesAndEdges = (ns: WorkflowNode[], es: WorkflowEdge[], t?: any) => {
+    setNodes(ns.map((n, i) => ({ ...n, x: n.x || 0, y: n.y || 0 })))
+    setEdges(es.map(e => ({ ...e })))
+    if (ns.length > 0) setSelectedNodeId(ns[0].id)
+    if (t) setSelectedId(t.workflow_id || '')
+  }
 
- const applyPreset = (preset: QuickPreset) => {
- const presetNodes = createPresetNodes(preset)
- const presetEdges = (preset.edges ?? buildLinearEdges(presetNodes)).map(edge => ({ ...edge }))
- setNodes(presetNodes)
- setEdges(presetEdges)
- setSelectedNodeId(presetNodes[0]?.id || '')
- setNewLivestock(preset.livestock)
- setStatus(` 已套用模板: ${preset.name}`)
- }
+  const createDefaultNode = (): WorkflowNode => ({
+    id: `node_${Date.now()}`, type: newType, label: newLabel.trim() || getNodeMeta(newType).label,
+    x: 0, y: 0, config: cloneDefaultConfig(newType),
+  })
 
- const addNode = () => {
- const meta = getNodeMeta(newType)
- const id = `node_${Date.now()}`
- const label = newLabel.trim() || meta.label
- const newNode: WorkflowNode = {
- id,
- type: newType,
- label,
- x: 40 + (nodes.length % 4) * 170,
- y: 90 + Math.floor(nodes.length / 4) * 130,
- config: cloneDefaultConfig(newType),
- }
+  const cloneDefaultConfig = (type: string) => JSON.parse(JSON.stringify(DEFAULT_NODE_CONFIG[type] || {}))
 
- const nextNodes = [...nodes, newNode]
- const parentId = selectedNodeId || nodes[nodes.length - 1]?.id
- const shouldAddEdge = autoConnect && parentId && parentId !== id && !edges.find(edge => edge.from === parentId && edge.to === id)
- const nextEdges = shouldAddEdge ? [...edges, { from: parentId, to: id }] : edges
+  const applyPreset = (preset: QuickPreset) => {
+    const presetNodes = createPresetNodes(preset)
+    const presetEdges = (preset.edges ?? buildLinearEdges(presetNodes)).map(e => ({ ...e }))
+    setNodes(presetNodes)
+    setEdges(presetEdges)
+    setSelectedNodeId(presetNodes[0]?.id || '')
+    setNewLivestock(preset.livestock)
+    setSelectedId(preset.id)
+    setStatus(` 已套用模板: ${preset.name}`)
+  }
 
- setNodes(nextNodes)
- setEdges(nextEdges)
- setSelectedNodeId(id)
- setStatus(` 已添加节点: ${label}${shouldAddEdge ? '，并自动连线' : ''}`)
- setNewLabel('')
- }
+  const addNode = () => {
+    const node = createDefaultNode()
+    const lastNode = nodes.length > 0 ? nodes[nodes.length - 1] : null
+    setNodes(prev => [...prev, node])
+    if (lastNode) {
+      setEdges(prev => [...prev, { from: lastNode.id, to: node.id }])
+    }
+    setSelectedNodeId(node.id)
+    setNewLabel('')
+    setStatus(` 已添加: ${node.label}`)
+  }
 
- const updateNode = () => {
- if (!selectedNode) return
+  const reorderNodes = (fromIdx: number, toIdx: number) => {
+    const next = [...nodes]
+    const [moved] = next.splice(fromIdx, 1)
+    next.splice(toIdx, 0, moved)
+    setNodes(next)
+    // rebuild edges
+    const newEdges: WorkflowEdge[] = []
+    for (let i = 0; i < next.length - 1; i++) {
+      const existing = edges.find(e => e.from === next[i].id && e.to === next[i+1].id && !e.condition)
+      newEdges.push(existing || { from: next[i].id, to: next[i+1].id })
+    }
+    // keep branching edges
+    for (const e of edges) {
+      if (e.condition && !newEdges.find(ne => ne.from === e.from && ne.to === e.to && ne.condition === e.condition)) {
+        newEdges.push({ ...e })
+      }
+    }
+    setEdges(newEdges)
+    setStatus(' 节点顺序已调整')
+  }
 
- let nextConfig = draftConfig
- if (showAdvancedConfig) {
- try {
- nextConfig = advancedConfigText.trim() ? JSON.parse(advancedConfigText) : {}
- } catch (e: any) {
- setStatus(' 节点配置 JSON 无效: ' + e.message)
- return
- }
- }
+  const deleteNode = (id: string) => {
+    setNodes(prev => prev.filter(n => n.id !== id))
+    setEdges(prev => prev.filter(e => e.from !== id && e.to !== id))
+    if (selectedNodeId === id) setSelectedNodeId('')
+  }
 
- setNodes(nodes.map(node => (
- node.id === selectedNode.id
- ? { ...node, label: editLabel.trim() || node.label, config: nextConfig }
- : node
- )))
- setStatus(' 节点已更新')
- }
+  const updateNode = () => {
+    if (!selectedNode) return
+    let nextConfig = draftConfig
+    if (showAdvancedConfig) {
+      try { nextConfig = JSON.parse(advancedConfigText) } catch { setStatus(' JSON 格式错误'); return }
+    }
+    setNodes(prev => prev.map(n => n.id === selectedNode.id ? { ...n, label: editLabel, config: nextConfig } : n))
+    setStatus(' 节点已更新')
+  }
 
- const resetNodeConfig = () => {
- if (!selectedNode) return
- const nextConfig = cloneDefaultConfig(selectedNode.type)
- setDraftConfig(nextConfig)
- setAdvancedConfigText(JSON.stringify(nextConfig, null, 2))
- setStatus(' 已恢复默认配置')
- }
+  const resetNodeConfig = () => {
+    if (!selectedNode) return
+    const def = cloneDefaultConfig(selectedNode.type)
+    setDraftConfig(def)
+    setAdvancedConfigText(JSON.stringify(def, null, 2))
+  }
 
- const deleteNode = (nodeId: string) => {
- setNodes(nodes.filter(node => node.id !== nodeId))
- setEdges(edges.filter(edge => edge.from !== nodeId && edge.to !== nodeId))
- if (selectedNodeId === nodeId) setSelectedNodeId('')
- setStatus(' 节点已删除')
- }
+  const buildSavePayload = (publish: boolean): WorkflowTemplate => ({
+    workflow_id: selectedId || `wf_${Date.now()}`,
+    version: '1.0.0',
+    name: publish ? '已发布工作流' : '草稿工作流',
+    description: '',
+    livestock: newLivestock,
+    category: 'custom',
+    parameters: {},
+    nodes,
+    edges,
+    publish_status: publish ? 'published' : 'draft',
+    published: publish,
+  })
 
- const autoLayout = () => {
- setNodes(layoutNodes(nodes))
- setStatus(' 节点已自动排版')
- }
+  const saveWF = async () => {
+    try {
+      const payload = buildSavePayload(false)
+      if (selectedId && wfList.some(w => w.workflow_id === selectedId)) {
+        await api.workflows.update(selectedId, payload as any)
+        setStatus(` 已更新: ${selectedId}`)
+      } else {
+        const res = await api.workflows.create(payload as any)
+        setSelectedId(res.workflow_id || '')
+        setStatus(` 已创建: ${res.workflow_id}`)
+      }
+      fetchWfList()
+    } catch (e: any) { setStatus(' 保存失败: ' + e.message) }
+  }
 
- const autoBuildEdges = () => {
- const sorted = [...nodes].sort((a, b) => {
- const ay = a.y ?? 0
- const by = b.y ?? 0
- if (ay !== by) return ay - by
- return (a.x ?? 0) - (b.x ?? 0)
- })
- setEdges(buildLinearEdges(sorted))
- setStatus(' 已按节点顺序自动连线')
- }
+  const publishWF = async () => {
+    const payload = buildSavePayload(true)
+    try {
+      if (selectedId && wfList.some(w => w.workflow_id === selectedId)) {
+        await api.workflows.update(selectedId, payload as any)
+      } else {
+        const res = await api.workflows.create(payload as any)
+        setSelectedId(res.workflow_id || '')
+      }
+      setStatus('  已发布')
+      fetchWfList()
+    } catch (e: any) { setStatus(' 发布失败: ' + e.message) }
+  }
 
- const addEdge = () => {
- if (!edgeFrom || !edgeTo) {
- setStatus(' 请选择起点和终点')
- return
- }
- if (edgeFrom === edgeTo) {
- setStatus(' 不能连接同一个节点')
- return
- }
- if (edges.find(edge => edge.from === edgeFrom && edge.to === edgeTo && (edge.condition || '') === edgeCondition.trim())) {
- setStatus(' 连线已存在')
- return
- }
- setEdges([...edges, { from: edgeFrom, to: edgeTo, condition: edgeCondition.trim() || undefined }])
- setStatus(' 已添加连线')
- setEdgeCondition('')
- }
+  const runWF = async () => {
+    if (!selectedId) { setStatus(' 请先保存工作流'); return }
+    setRunning(true)
+    try {
+      const result = await api.workflows.run(selectedId)
+      setRunResult(result)
+      setStatus(' 运行完成')
+    } catch (e: any) { setStatus(' 运行失败: ' + e.message) }
+    setRunning(false)
+  }
 
- const deleteEdge = (from: string, to: string, condition?: string) => {
- setEdges(edges.filter(edge => !(edge.from === from && edge.to === to && (edge.condition || '') === (condition || ''))))
- setStatus(' 连线已删除')
- }
+  const exportWF = () => {
+    const payload = buildSavePayload(false)
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url; a.download = `${payload.workflow_id}.json`; a.click()
+    URL.revokeObjectURL(url)
+  }
 
- const clearCanvas = () => {
- setNodes([])
- setEdges([])
- setSelectedNodeId('')
- setStatus(' 画布已清空')
- }
+  const importWorkflow = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]; if (!file) return
+    setImporting(true)
+    try {
+      const upRes: any = await fetch("/api/workflows/", { method: "POST", body: (() => { const fd = new FormData(); fd.append("file", file); return fd })() }).then(r => r.json())
+      setStatus(` 已导入: ${upRes.workflow_id || upRes.file}`)
+      fetchWfList()
+      if (upRes.workflow_id) loadWF(upRes.workflow_id)
+    } catch (err: any) { setStatus(' 导入失败: ' + err.message) }
+    setImporting(false)
+  }
 
- const saveWF = async () => {
- if (!selectedId || !template) {
- setShowCreate(true)
- setStatus(' 当前是未命名流程，请先填写名称后创建')
- return
- }
- try {
- await api.workflows.update(selectedId, { ...template, nodes, edges })
- setStatus(' 已保存')
- await refreshList()
- } catch (e: any) {
- setStatus(' 保存失败: ' + e.message)
- }
- }
+  const triggerImport = () => uploadRef.current?.click()
 
- const exportWF = () => {
- const payload = {
- ...(template ?? {
- workflow_id: selectedId || `wf_${Date.now()}`,
- version: '1.0.0',
- name: newName || '未命名工作流',
- }),
- nodes,
- edges,
- }
- const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
- const url = URL.createObjectURL(blob)
- const a = document.createElement('a')
- a.href = url
- a.download = `workflow_${selectedId || 'new'}.json`
- a.click()
- URL.revokeObjectURL(url)
- setStatus(' 已导出')
- }
+  const clearAll = () => { setNodes([]); setEdges([]); setSelectedId(''); setSelectedNodeId(''); setRunResult(null) }
 
+  // compare view actions
+  const closeCompare = () => { setCompareData(null); setCompareError('') }
+  const handleCompareApprove = async () => {
+    if (!compareData?.optimization?.opt_id) return
+    setCompareApproving(true)
+    try {
+      const res = await api.agents.approveOpt(compareData.optimization.opt_id)
+      if (res.workflow_id) {
+        setStatus(`  优化已批准，新工作流: ${res.workflow_id}`)
+        loadWF(res.workflow_id)
+      }
+      closeCompare()
+    } catch (e: any) { setCompareError(e.message || '审批失败') }
+    setCompareApproving(false)
+  }
+  const handleCompareReject = async () => {
+    if (!compareData?.optimization?.opt_id) return
+    try { await api.agents.rejectOpt(compareData.optimization.opt_id); closeCompare() }
+    catch (e: any) { setCompareError(e.message || '操作失败') }
+  }
 
- const runWF = async () => {
-   if (!selectedId) {
-     setStatus('⚠️ 请先选择或保存一个工作流')
-     return
-   }
-   setRunning(true)
-   setRunResult(null)
-   setStatus('⏳ 正在运行工作流...')
-   try {
-     const result = await api.workflows.run(selectedId)
-     setRunResult(result)
-     const total = result.total_tasks ?? 0
-     const closed = result.closed ?? 0
-     const rate = result.close_rate ?? 0
-     setStatus(`✅ 运行完成！任务: ${total}，已关闭: ${closed}，闭环率: ${rate}%`)
-   } catch (e: any) {
-     setStatus('❌ 运行失败: ' + (e.message || '未知错误'))
-   } finally {
-     setRunning(false)
-   }
- }
+  const handleFieldChange = (schema: FieldSchema, raw: string) => {
+    const nextConfig = setNestedValue(draftConfig, schema.path, parseFieldValue(schema, raw))
+    setDraftConfig(nextConfig)
+    setAdvancedConfigText(JSON.stringify(nextConfig, null, 2))
+  }
 
- const triggerImport = () => {
- uploadRef.current?.click()
- }
+  // === RENDER ===
+  return (
+    <div>
+      {/* compare view panel */}
+      {compareLoading && <div className="card" style={{ marginBottom: 14, padding: 16, textAlign: 'center', color: '#718096' }}>⏳ 加载对比数据...</div>}
+      {compareError && (
+        <div className="card" style={{ marginBottom: 14, padding: 14, background: '#fff5f5', borderLeft: '4px solid #e53e3e', display: 'flex', justifyContent: 'space-between' }}>
+          <span style={{ color: '#c53030' }}>{compareError}</span>
+          <button onClick={closeCompare} style={{ border: 'none', background: 'none', cursor: 'pointer' }}></button>
+        </div>
+      )}
+      {compareData && <ComparePanel data={compareData} onApprove={handleCompareApprove} onReject={handleCompareReject} approving={compareApproving} onClose={closeCompare} />}
 
- const importWorkflow = async (e: React.ChangeEvent<HTMLInputElement>) => {
- const file = e.target.files?.[0]
- e.target.value = ''
- if (!file) return
+      {/* Quick presets */}
+      <div className="card" style={{ marginBottom: 14 }}>
+        <div className="card-header">
+          <h3 style={{ marginBottom: 0 }}> 快速模板</h3>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 }}>
+          {QUICK_PRESETS.map(preset => (
+            <button key={preset.id} onClick={() => applyPreset(preset)}
+              style={{ textAlign: 'left', borderRadius: 10, border: '1px solid #dde5e1', background: '#fff',
+                padding: '12px 14px', cursor: 'pointer' }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: '#1c2520', marginBottom: 4 }}>{preset.name}</div>
+              <div style={{ fontSize: 11, color: '#6b8a7a', lineHeight: 1.5 }}>{preset.description}</div>
+            </button>
+          ))}
+        </div>
+      </div>
 
- setImporting(true)
- setStatus('⏳ 正在导入模板...')
- try {
- const created = await api.workflows.upload(file) as { workflow_id: string }
- await refreshList()
- await loadWF(created.workflow_id)
- setStatus(` 模板已导入: ${created.workflow_id}`)
- } catch (err: any) {
- setStatus(' 模板导入失败: ' + err.message)
- } finally {
- setImporting(false)
- }
- }
+      {/* Main area: pipeline + config */}
+      <div style={{ display: 'flex', gap: 14 }}>
+        {/* Pipeline area */}
+        <div style={{ flex: 1, minWidth: 0 }}>
+          {/* Toolbar */}
+          <div className="card" style={{ padding: '10px 14px', marginBottom: 10 }}>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+              <select value={newType} onChange={e => { setNewType(e.target.value); setNewLabel(getNodeMeta(e.target.value).label) }}
+                style={{ padding: '6px 10px', borderRadius: 6, border: '1px solid #dde5e1', fontSize: 13 }}>
+                {NODE_TYPES.map(item => <option key={item.type} value={item.type}>{item.icon} {item.label}</option>)}
+              </select>
+              <input value={newLabel} onChange={e => setNewLabel(e.target.value)} placeholder="节点名称"
+                style={{ padding: '6px 10px', borderRadius: 6, border: '1px solid #dde5e1', fontSize: 13, width: 130 }} />
+              <button className="btn btn-primary btn-sm" onClick={addNode}>+ 添加节点</button>
+              <span style={{ flex: 1 }} />
+              <button className="btn btn-primary btn-sm" onClick={saveWF}> 保存</button>
+              <button className="btn btn-sm" onClick={publishWF} style={{ background: '#38a169', color: '#fff', border: 'none' }}> 发布</button>
+              <button className="btn btn-sm" onClick={runWF} disabled={running || !selectedId} style={{ background: running ? '#94a3b8' : '#2563eb', color: '#fff', border: 'none' }}>
+                {running ? '⏳' : '▶'} 运行
+              </button>
+              <button className="btn btn-sm btn-secondary" onClick={exportWF}> 导出</button>
+              <button className="btn btn-sm btn-secondary" onClick={triggerImport} disabled={importing}>{importing ? '...' : ' 导入'}</button>
+              <button className="btn btn-sm btn-secondary" onClick={clearAll}> 清空</button>
+            </div>
+            <input ref={uploadRef} type="file" accept=".json,application/json" hidden onChange={(e: any) => { if (e.target.files?.[0]) importWorkflow(e) }} />
+            <div style={{ marginTop: 6, fontSize: 12, color: '#6b8a7a' }}>
+              {status || ' 选择节点类型 → 点击添加，节点按顺序自动连线。拖拽可调整顺序。'}
+            </div>
+            {runResult && (
+              <div style={{ marginTop: 6, padding: '6px 10px', background: '#f0fdf4', border: '1px solid #86efac', borderRadius: 6, fontSize: 12 }}>
+                <strong> 运行结果：</strong>任务 {runResult.total_tasks ?? 0} | 已关闭 {runResult.closed ?? 0} | 闭环率 {runResult.close_rate ?? 0}%
+              </div>
+            )}
+          </div>
 
- const handleFieldChange = (schema: FieldSchema, raw: string) => {
- const nextConfig = setNestedValue(draftConfig, schema.path, parseFieldValue(schema, raw))
- setDraftConfig(nextConfig)
- setAdvancedConfigText(JSON.stringify(nextConfig, null, 2))
- }
+          {/* Pipeline canvas */}
+          <div className="card" style={{
+            padding: 24, overflowX: 'auto', minHeight: 200,
+            background: '#fafdfb', backgroundImage: 'radial-gradient(circle, #e2e8e4 1px, transparent 1px)', backgroundSize: '18px 18px',
+          }}>
+            {nodes.length > 0 ? (
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 0 }}>
+                {nodes.map((node, idx) => (
+                  <PipelineNode
+                    key={node.id} node={node} index={idx} nodes={nodes} edges={edges}
+                    isSelected={selectedNodeId === node.id}
+                    isAffected={!!compareData?.affected_node_types?.includes(node.type)}
+                    onSelect={() => setSelectedNodeId(node.id)}
+                    onDelete={() => deleteNode(node.id)}
+                    onReorder={reorderNodes}
+                  />
+                ))}
+                {/* Add node button at end */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 0 }}>
+                  <div style={{ width: 50, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div style={{ width: 32, height: 2, background: '#cbd5e0', borderRadius: 1 }} />
+                  </div>
+                  <button onClick={addNode} style={{
+                    ...PIPE_NODE_STYLE, width: 80, border: '2px dashed #cbd5e0',
+                    background: '#f7fafc', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
+                  }}>
+                    <span style={{ fontSize: 20 }}>+</span>
+                    <span style={{ fontSize: 11 }}>添加节点</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div style={{ textAlign: 'center', color: '#9aa7a0', paddingTop: 60, paddingBottom: 60 }}>
+                <div style={{ fontSize: 40, marginBottom: 8 }}></div>
+                <div style={{ fontSize: 14 }}>点击上方快捷模板快速开始，或选择节点类型手动添加</div>
+                <div style={{ fontSize: 12, marginTop: 4 }}>节点添加后会自动按顺序连线，拖拽可调整顺序</div>
+              </div>
+            )}
+          </div>
 
- return (
- <div className="page">
- <div className="page-header">
- <h2> 流程编辑器</h2>
- <p>先套用快捷模板，再按表单调整节点；需要时再切到 JSON 高级模式。</p>
- </div>
+          {/* Workflow list */}
+          <details style={{ marginTop: 10 }}>
+            <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 600, color: '#1a6b5b' }}> 工作流列表 ({wfList.length})</summary>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 6, marginTop: 8 }}>
+              {wfList.map(wf => (
+                <button key={wf.workflow_id} onClick={() => wf.workflow_id && loadWF(wf.workflow_id)}
+                  style={{ textAlign: 'left', padding: '8px 10px', borderRadius: 8, cursor: 'pointer',
+                    border: `1px solid ${selectedId === wf.workflow_id ? '#1a6b5b' : '#e3e8e5'}`,
+                    background: selectedId === wf.workflow_id ? '#e6f4f1' : '#f7faf8',
+                    fontSize: 12 }}>
+                  {wf.published ? '' : ''} {wf.name}
+                </button>
+              ))}
+            </div>
+          </details>
+        </div>
 
- {/* ── 对比视图面板 ── */}
- {compareLoading && (
- <div className="card"style={{ marginBottom: 14, padding: 20, textAlign: 'center' }}>
- <p style={{ color: '#718096' }}>⏳ 加载对比数据...</p>
- </div>
- )}
- {compareError && (
- <div className="card"style={{ marginBottom: 14, padding: 16, background: '#fff5f5', borderLeft: '4px solid #e53e3e' }}>
- <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
- <span style={{ color: '#c53030', fontSize: 14 }}> {compareError}</span>
- <button onClick={closeCompare} style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: 16 }}></button>
- </div>
- </div>
- )}
- {compareData && (
- <div className="card"style={{
- marginBottom: 14, padding: 20,
- borderLeft: '4px solid #dd6b20',
- background: 'linear-gradient(135deg, #fffff0, #fff8e1)',
- }}>
- <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
- <div>
- <h3 style={{ margin: '0 0 4px', display: 'flex', alignItems: 'center', gap: 8 }}>
- <span style={{
- display: 'inline-block', width: 10, height: 10, borderRadius: '50%',
- background: '#dd6b20', animation: 'pulse 1.5s infinite',
- }} />
- AI 优化建议
- </h3>
- <p style={{ margin: 0, fontSize: 13, color: '#555' }}>
- {compareData.optimization.opt_id} | {compareData.optimization.dataset} | {compareData.optimization.created_at?.slice(0, 16)}
- </p>
- </div>
- <button onClick={closeCompare} style={{
- border: 'none', background: 'none', cursor: 'pointer', fontSize: 18, color: '#718096',
- }}></button>
- </div>
+        {/* Config panel */}
+        {selectedNode && selectedMeta && (
+          <div style={{ width: 280, flexShrink: 0 }}>
+            <div className="card" style={{ padding: 14 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                <h4 style={{ margin: 0, fontSize: 13 }}>{selectedMeta.icon} {selectedNode.type}</h4>
+                <button className="btn btn-sm" onClick={() => setShowAdvancedConfig(!showAdvancedConfig)} style={{ fontSize: 11 }}>
+                  {showAdvancedConfig ? '表单' : 'JSON'}
+                </button>
+              </div>
+              <label style={labelStyle}>名称</label>
+              <input value={editLabel} onChange={e => setEditLabel(e.target.value)} style={inputStyle} />
 
- <div style={{ fontSize: 14, color: '#3d5248', marginBottom: 12, fontWeight: 500 }}>
- {compareData.optimization.drift_summary}
- </div>
+              {!showAdvancedConfig && selectedFields.length > 0 && (
+                <div style={{ marginTop: 6 }}>
+                  {selectedFields.map(field => {
+                    const raw = getNestedValue(draftConfig, field.path)
+                    const val = raw == null ? '' : String(raw)
+                    return (
+                      <div key={field.path}>
+                        <label style={labelStyle}>{field.label}</label>
+                        {field.kind === 'select' ? (
+                          <select value={val} onChange={e => handleFieldChange(field, e.target.value)} style={inputStyle}>
+                            {(field.options ?? []).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                          </select>
+                        ) : field.kind === 'textarea' ? (
+                          <textarea value={val} onChange={e => handleFieldChange(field, e.target.value)} rows={3} style={{ ...inputStyle, minHeight: 60, resize: 'vertical' }} />
+                        ) : (
+                          <input type={field.kind === 'number' ? 'number' : 'text'} value={val}
+                            onChange={e => handleFieldChange(field, e.target.value)} placeholder={field.placeholder} style={inputStyle} />
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
 
- {/* 变化指标表格 */}
- {compareData.optimization.changes.length > 0 && (
- <div style={{ marginBottom: 16 }}>
- <div style={{ fontSize: 13, fontWeight: 600, color: '#3d5248', marginBottom: 8 }}> 数据漂移详情</div>
- <table style={{
- width: '100%', borderCollapse: 'collapse', fontSize: 13,
- background: '#fff', borderRadius: 8, overflow: 'hidden',
- }}>
- <thead>
- <tr style={{ background: '#f7fafc' }}>
- <th style={{ padding: '8px 12px', textAlign: 'left' }}>指标</th>
- <th style={{ padding: '8px 12px', textAlign: 'left' }}>当前值</th>
- <th style={{ padding: '8px 12px', textAlign: 'left' }}>新值</th>
- <th style={{ padding: '8px 12px', textAlign: 'left' }}>变化</th>
- </tr>
- </thead>
- <tbody>
- {compareData.optimization.changes.map((c: DriftChange, i: number) => (
- <tr key={i} style={{ borderBottom: '1px solid #f0f0f0' }}>
- <td style={{ padding: '8px 12px', fontWeight: 500 }}>{c.field}</td>
- <td style={{ padding: '8px 12px', color: '#718096' }}>{c.old}</td>
- <td style={{ padding: '8px 12px', fontWeight: 600, color: '#dd6b20' }}>{c.new}</td>
- <td style={{
- padding: '8px 12px',
- color: c.direction.includes('↑') || c.direction.includes('') ? '#e53e3e' : '#38a169',
- }}>
- {c.direction} {c.change_pct}%
- </td>
- </tr>
- ))}
- </tbody>
- </table>
- </div>
- )}
+              {showAdvancedConfig && (
+                <div style={{ marginTop: 6 }}>
+                  <textarea value={advancedConfigText} onChange={e => setAdvancedConfigText(e.target.value)}
+                    rows={10} style={{ ...inputStyle, minHeight: 180, resize: 'vertical', fontFamily: 'monospace' }} />
+                </div>
+              )}
 
- {/* 受影响的节点 */}
- <div style={{ marginBottom: 16 }}>
- <div style={{ fontSize: 13, fontWeight: 600, color: '#3d5248', marginBottom: 8 }}> 受影响的流程节点</div>
- <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
- {compareData.affected_node_types.map(nodeType => {
- const meta = getNodeMeta(nodeType)
- return (
- <span key={nodeType} style={{
- display: 'inline-flex', alignItems: 'center', gap: 4,
- padding: '4px 12px', borderRadius: 6, fontSize: 12,
- background: '#fff', border: `2px solid ${meta.color}`,
- color: meta.color, fontWeight: 600,
- }}>
- {meta.icon} {meta.label}
- </span>
- )
- })}
- </div>
- <div style={{ fontSize: 11, color: '#718096', marginTop: 6 }}>
- 画布中已标黄的节点即为受影响节点，建议调整其阈值参数。
- </div>
- </div>
-
- {/* 预估效果 + 操作 */}
- <div style={{ fontSize: 13, color: '#718096', marginBottom: 12 }}>
- 预估效果: {compareData.optimization.estimated_effect}
- </div>
-
- <div style={{ display: 'flex', gap: 10 }}>
- <button onClick={handleCompareApprove} disabled={compareApproving}
- style={{
- padding: '10px 28px', borderRadius: 8, border: 'none',
- background: compareApproving ? '#a0aec0' : '#38a169', color: '#fff',
- fontSize: 14, fontWeight: 600, cursor: compareApproving ? 'not-allowed' : 'pointer',
- }}>
- {compareApproving ? '⏳ 生成中...' : ' 接受优化'}
- </button>
- <button onClick={handleCompareReject}
- style={{
- padding: '10px 28px', borderRadius: 8, border: '1px solid #e53e3e',
- background: '#fff', color: '#e53e3e', fontSize: 14, fontWeight: 600, cursor: 'pointer',
- }}>
- 拒绝
- </button>
- </div>
- </div>
- )}
-
- <div className="card"style={{ marginBottom: 14 }}>
- <div className="card-header">
- <h3 style={{ marginBottom: 0 }}> 快速开始</h3>
- <span className="badge badge-ghost">新手优先</span>
- </div>
- <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
- {QUICK_PRESETS.map(preset => (
- <button
- key={preset.id}
- onClick={() => applyPreset(preset)}
- style={{
- textAlign: 'left',
- borderRadius: 14,
- border: '1px solid #dde5e1',
- background: '#fff',
- padding: '14px 16px',
- cursor: 'pointer',
- }}
- >
- <div style={{ fontSize: 14, fontWeight: 700, color: '#1c2520', marginBottom: 6 }}>{preset.name}</div>
- <div style={{ fontSize: 12, color: '#6b8a7a', lineHeight: 1.6 }}>{preset.description}</div>
- </button>
- ))}
- </div>
- </div>
-
- <div className="grid2"style={{ gap: 14 }}>
- <div style={{ maxWidth: 280 }}>
- <div className="card"style={{ padding: 14 }}>
- <h4 style={{ marginTop: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
- <span>工作流列表</span>
- <div style={{ display: 'flex', gap: 6 }}>
- <button className="btn btn-secondary btn-sm"onClick={triggerImport} disabled={importing}>
- {importing ? '⏳ 导入中' : ' 导入'}
- </button>
- <button className="btn btn-primary btn-sm"onClick={() => setShowCreate(true)}> 新建</button>
- </div>
- </h4>
- <input
- ref={uploadRef}
- type="file"
- accept=".json,application/json"
- hidden
- onChange={importWorkflow}
- />
-
- <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 420, overflowY: 'auto' }}>
- {wfList.map(wf => (
- <button
- key={wf.workflow_id}
- onClick={() => loadWF(wf.workflow_id)}
- style={{
- textAlign: 'left',
- padding: '10px 12px',
- borderRadius: 10,
- cursor: 'pointer',
- border: `1px solid ${selectedId === wf.workflow_id ? '#1a6b5b' : '#e3e8e5'}`,
- background: selectedId === wf.workflow_id ? '#e6f4f1' : '#f7faf8',
- color: selectedId === wf.workflow_id ? '#1a6b5b' : '#3d5248',
- }}
- >
- <div style={{ fontWeight: 700, fontSize: 13 }}>{wf.published ? '' : ''} {wf.name}</div>
- <div style={{ fontSize: 11, opacity: 0.8 }}>{wf.description || '未填写描述'}</div>
- </button>
- ))}
- </div>
- </div>
- </div>
-
- <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12 }}>
- <div className="card"style={{ padding: '12px 14px' }}>
- <div style={{ display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
- <div style={{ minWidth: 160 }}>
- <label style={toolbarLabelStyle}>节点类型</label>
- <select value={newType} onChange={e => { setNewType(e.target.value); setNewLabel(getNodeMeta(e.target.value).label) }}>
- {NODE_TYPES.map(item => (
- <option key={item.type} value={item.type}>{item.icon} {item.label}</option>
- ))}
- </select>
- </div>
- <div style={{ minWidth: 160, flex: 1 }}>
- <label style={toolbarLabelStyle}>节点名称</label>
- <input value={newLabel} onChange={e => setNewLabel(e.target.value)} placeholder="例如：发送告警"/>
- </div>
- <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#3d5248' }}>
- <input type="checkbox"checked={autoConnect} onChange={e => setAutoConnect(e.target.checked)} />
- 添加节点时自动连线
- </label>
- <button className="btn btn-primary btn-sm"onClick={addNode}> 添加节点</button>
- <button className="btn btn-secondary btn-sm"onClick={autoLayout}> 自动排版</button>
- <button className="btn btn-secondary btn-sm"onClick={autoBuildEdges}> 自动连线</button>
- <button className="btn btn-primary btn-sm"onClick={saveWF}> 保存</button>
- <button className="btn btn-primary btn-sm"onClick={runWF} disabled={running || !selectedId} style={{ background: running ? '#94a3b8' : '#2563eb' }}>{running ? '⏳ 运行中' : '▶ 运行'}</button>
- <button className="btn btn-sm"onClick={exportWF}> 导出</button>
- <button className="btn btn-sm btn-danger"onClick={clearCanvas}> 清空</button>
- </div>
- <div style={{ marginTop: 10, fontSize: 12, color: '#6b8a7a' }}>
- {getNodeMeta(newType).hint}。当前建议：先用快捷模板，再删改节点，比从零搭建更容易上手。
- </div>
- <div style={{ marginTop: 8, fontSize: 12, color: '#6b8a7a' }}>
- {status || ' 选择节点类型后直接添加，右侧用表单修改配置。'}
- {runResult && (
- <div style={{ marginTop: 8, padding: '8px 12px', background: '#f0fdf4', border: '1px solid #86efac', borderRadius: 6, fontSize: 12 }}>
- <strong> 运行结果：</strong> 任务 {runResult.total_tasks ?? 0} 个 | ✅ 已关闭 {runResult.closed ?? 0} 个 |  闭环率 {runResult.close_rate ?? 0}%
- {runResult.report_path && <span style={{ marginLeft: 8 }}><a href="/api/dashboard/reports" style={{ color: '#2563eb' }}>查看报告 →</a></span>}
- </div>
- )}
- </div>
- </div>
-
- <div style={{ display: 'flex', gap: 12, flex: 1 }}>
- <div
- className="card"
- style={{
- flex: 1,
- minHeight: 430,
- background: '#fafdfb',
- backgroundImage: 'radial-gradient(circle, #e2e8e4 1px, transparent 1px)',
- backgroundSize: '20px 20px',
- position: 'relative',
- overflow: 'auto',
- padding: 14,
- }}
- >
- <h4 style={{ margin: '0 0 10px 0', fontSize: 14, color: '#6b8a7a' }}> 流程画布</h4>
-
- <svg style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
- {edges.map((edge, index) => {
- const fromNode = nodes.find(node => node.id === edge.from)
- const toNode = nodes.find(node => node.id === edge.to)
- if (!fromNode || !toNode) return null
-
- const x1 = (fromNode.x ?? 0) + 65
- const y1 = (fromNode.y ?? 0) + 25
- const x2 = (toNode.x ?? 0) + 65
- const y2 = (toNode.y ?? 0) + 25
-
- return (
- <g key={index}>
- <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#1a6b5b"strokeWidth={2} markerEnd="url(#arrowhead)"/>
- {edge.condition && (
- <text x={(x1 + x2) / 2} y={(y1 + y2) / 2 - 6} fill="#1a6b5b"fontSize="11"textAnchor="middle">
- {edge.condition}
- </text>
- )}
- <line
- x1={x1}
- y1={y1}
- x2={x2}
- y2={y2}
- stroke="transparent"
- strokeWidth={14}
- style={{ pointerEvents: 'auto', cursor: 'pointer' }}
- onClick={() => deleteEdge(edge.from, edge.to, edge.condition)}
- />
- </g>
- )
- })}
- <defs>
- <marker id="arrowhead"markerWidth="10"markerHeight="7"refX="9"refY="3.5"orient="auto">
- <polygon points="0 0, 10 3.5, 0 7"fill="#1a6b5b"/>
- </marker>
- </defs>
- </svg>
-
- {nodes.map(node => {
- const meta = getNodeMeta(node.type)
- const isAffected = compareData?.affected_node_types.includes(node.type)
- return (
- <div
- key={node.id}
- onClick={() => setSelectedNodeId(node.id)}
- style={{
- position: 'absolute',
- left: node.x,
- top: node.y,
- width: 130,
- padding: '10px 12px',
- borderRadius: 12,
- cursor: 'pointer',
- background: selectedNodeId === node.id ? meta.bg : isAffected ? '#fffbe6' : '#fff',
- border: selectedNodeId === node.id
- ? `2px solid ${meta.color}`
- : isAffected
- ? '2px solid #dd6b20'
- : '1.5px solid #dde5e1',
- boxShadow: selectedNodeId === node.id
- ? `0 0 0 3px ${meta.color}22`
- : isAffected
- ? '0 0 0 3px rgba(221,107,32,0.15)'
- : '0 1px 3px rgba(0,0,0,0.06)',
- transition: 'all 0.2s',
- textAlign: 'center',
- }}
- >
- <div style={{ fontSize: 18 }}>{meta.icon}</div>
- <div style={{ fontWeight: 700, color: meta.color, fontSize: 13 }}>{node.label}</div>
- <div style={{ fontSize: 10, color: '#6b8a7a', marginTop: 4 }}>{meta.label}</div>
- {isAffected && (
- <div style={{
- fontSize: 9, color: '#dd6b20', marginTop: 2, fontWeight: 600,
- }}>
- 需调整
- </div>
- )}
- <button
- onClick={e => { e.stopPropagation(); deleteNode(node.id) }}
- style={{
- position: 'absolute',
- top: -6,
- right: -6,
- width: 18,
- height: 18,
- borderRadius: 9,
- border: '1px solid #e53e3e',
- background: '#fff5f5',
- color: '#e53e3e',
- fontSize: 10,
- cursor: 'pointer',
- lineHeight: '16px',
- padding: 0,
- textAlign: 'center',
- }}
- >
- 
- </button>
- </div>
- )
- })}
-
- {nodes.length === 0 && (
- <div style={{ textAlign: 'center', color: '#9aa7a0', paddingTop: 120 }}>
- 先点击上方快捷模板，或者直接添加第一个节点。
- </div>
- )}
- </div>
-
- <div style={{ width: 320, display: 'flex', flexDirection: 'column', gap: 10 }}>
- {selectedNode && selectedMeta && (
- <div className="card"style={{ padding: 14 }}>
- <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
- <h4 style={{ margin: 0 }}>{selectedMeta.icon} 节点配置</h4>
- <button className="btn btn-sm"onClick={() => setShowAdvancedConfig(!showAdvancedConfig)}>
- {showAdvancedConfig ? '表单模式' : 'JSON 高级模式'}
- </button>
- </div>
-
- <label style={labelStyle}>节点名称</label>
- <input value={editLabel} onChange={e => setEditLabel(e.target.value)} placeholder="节点名称"style={inputStyle} />
-
- {!showAdvancedConfig && selectedFields.length > 0 && (
- <div style={{ marginTop: 8 }}>
- {selectedFields.map(field => {
- const rawValue = getNestedValue(draftConfig, field.path)
- const value = rawValue == null ? '' : String(rawValue)
- return (
- <div key={field.path}>
- <label style={labelStyle}>{field.label}</label>
- {field.kind === 'textarea' ? (
- <textarea
- value={value}
- onChange={e => handleFieldChange(field, e.target.value)}
- placeholder={field.placeholder}
- rows={4}
- style={{ ...inputStyle, minHeight: 92, resize: 'vertical' }}
- />
- ) : field.kind === 'select' ? (
- <select value={value} onChange={e => handleFieldChange(field, e.target.value)} style={inputStyle}>
- {(field.options ?? []).map(option => (
- <option key={option.value} value={option.value}>{option.label}</option>
- ))}
- </select>
- ) : (
- <input
- type={field.kind === 'number' ? 'number' : 'text'}
- value={value}
- onChange={e => handleFieldChange(field, e.target.value)}
- placeholder={field.placeholder}
- style={inputStyle}
- />
- )}
- </div>
- )
- })}
- </div>
- )}
-
- {showAdvancedConfig && (
- <div style={{ marginTop: 8 }}>
- <label style={labelStyle}>配置 JSON</label>
- <textarea
- value={advancedConfigText}
- onChange={e => setAdvancedConfigText(e.target.value)}
- rows={14}
- style={{ ...inputStyle, minHeight: 240, resize: 'vertical', fontFamily: 'monospace' }}
- />
- </div>
- )}
-
- <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
- <button className="btn btn-secondary btn-sm"onClick={resetNodeConfig} style={{ flex: 1 }}>恢复默认</button>
- <button className="btn btn-primary btn-sm"onClick={updateNode} style={{ flex: 1 }}>更新节点</button>
- </div>
- </div>
- )}
-
- <div className="card"style={{ padding: 14 }}>
- <h4 style={{ margin: '0 0 8px 0' }}> 连线设置</h4>
- <div style={{ fontSize: 12, color: '#6b8a7a', marginBottom: 8 }}>
- 新手可直接使用“自动连线”，需要分支时再手动指定条件。
- </div>
- <label style={labelStyle}>起始节点</label>
- <select value={edgeFrom} onChange={e => setEdgeFrom(e.target.value)} style={inputStyle}>
- <option value="">选择起始节点</option>
- {nodes.map(node => (
- <option key={node.id} value={node.id}>{node.label}</option>
- ))}
- </select>
- <label style={labelStyle}>目标节点</label>
- <select value={edgeTo} onChange={e => setEdgeTo(e.target.value)} style={inputStyle}>
- <option value="">选择目标节点</option>
- {nodes.map(node => (
- <option key={node.id} value={node.id}>{node.label}</option>
- ))}
- </select>
- <label style={labelStyle}>分支条件（可选）</label>
- <input value={edgeCondition} onChange={e => setEdgeCondition(e.target.value)} placeholder="例如 HIGH / MEDIUM"style={inputStyle} />
- <button className="btn btn-primary btn-sm"onClick={addEdge} style={{ width: '100%', marginTop: 8 }} disabled={!edgeFrom || !edgeTo}>
- 添加连线
- </button>
- </div>
-
- {edges.length > 0 && (
- <div className="card"style={{ padding: 14 }}>
- <h4 style={{ margin: '0 0 8px 0' }}> 连线列表</h4>
- <div style={{ maxHeight: 160, overflowY: 'auto' }}>
- {edges.map((edge, index) => {
- const fromNode = nodes.find(node => node.id === edge.from)
- const toNode = nodes.find(node => node.id === edge.to)
- return (
- <div
- key={`${edge.from}-${edge.to}-${edge.condition || ''}-${index}`}
- style={{
- display: 'flex',
- justifyContent: 'space-between',
- alignItems: 'center',
- padding: '5px 0',
- borderBottom: '1px solid #f0f0f0',
- fontSize: 12,
- }}
- >
- <span>{fromNode?.label || edge.from} → {toNode?.label || edge.to}{edge.condition ? ` [${edge.condition}]` : ''}</span>
- <button onClick={() => deleteEdge(edge.from, edge.to, edge.condition)} style={iconButtonStyle}></button>
- </div>
- )
- })}
- </div>
- </div>
- )}
-
- {nodes.length > 0 && (
- <div className="card"style={{ padding: 14 }}>
- <h4 style={{ margin: '0 0 8px 0' }}> 当前步骤</h4>
- <div style={{ maxHeight: 180, overflowY: 'auto' }}>
- {nodes.map((node, index) => (
- <div
- key={node.id}
- onClick={() => setSelectedNodeId(node.id)}
- style={{
- cursor: 'pointer',
- padding: '6px 8px',
- borderRadius: 8,
- fontSize: 12,
- background: selectedNodeId === node.id ? '#e6f4f1' : 'transparent',
- marginBottom: 4,
- display: 'flex',
- justifyContent: 'space-between',
- borderLeft: selectedNodeId === node.id ? '3px solid #1a6b5b' : '3px solid transparent',
- }}
- >
- <span>{index + 1}. {getNodeMeta(node.type).icon} {node.label}</span>
- <button onClick={e => { e.stopPropagation(); deleteNode(node.id) }} style={iconButtonStyle}></button>
- </div>
- ))}
- </div>
- </div>
- )}
- </div>
- </div>
- </div>
- </div>
-
- {showCreate && (
- <div
- style={{
- position: 'fixed',
- top: 0,
- left: 0,
- right: 0,
- bottom: 0,
- background: 'rgba(0,0,0,0.4)',
- display: 'flex',
- alignItems: 'center',
- justifyContent: 'center',
- zIndex: 1000,
- }}
- onClick={() => setShowCreate(false)}
- >
- <div
- style={{
- background: '#fff',
- borderRadius: 14,
- padding: 24,
- width: 460,
- boxShadow: '0 8px 32px rgba(0,0,0,0.15)',
- }}
- onClick={e => e.stopPropagation()}
- >
- <h3 style={{ marginTop: 0 }}> 保存为新工作流</h3>
- <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13 }}>
- <div>
- <label style={{ fontWeight: 600, color: '#3d5248', marginBottom: 4, display: 'block' }}>名称 *</label>
- <input
- value={newName}
- onChange={e => setNewName(e.target.value)}
- placeholder="例如：新氨气监控流程"
- style={modalInputStyle}
- />
- </div>
- <div>
- <label style={{ fontWeight: 600, color: '#3d5248', marginBottom: 4, display: 'block' }}>描述</label>
- <input
- value={newDesc}
- onChange={e => setNewDesc(e.target.value)}
- placeholder="简要描述工作流用途"
- style={modalInputStyle}
- />
- </div>
- <div>
- <label style={{ fontWeight: 600, color: '#3d5248', marginBottom: 4, display: 'block' }}>养殖类型</label>
- <select value={newLivestock} onChange={e => setNewLivestock(e.target.value)} style={modalInputStyle}>
- <option value="pig"> 猪</option>
- <option value="poultry"> 家禽</option>
- <option value="cattle"> 牛</option>
- <option value="sheep"> 羊</option>
- </select>
- </div>
- </div>
- <div style={{ marginTop: 12, fontSize: 12, color: '#6b8a7a' }}>
- 当前画布共有 {nodes.length} 个节点、{edges.length} 条连线。
- </div>
- <div style={{ display: 'flex', gap: 8, marginTop: 16, justifyContent: 'flex-end' }}>
- <button className="btn btn-sm"onClick={() => { setShowCreate(false); setNewName(''); setNewDesc('') }}>
- 取消
- </button>
- <button className="btn btn-primary btn-sm"onClick={createWorkflow}>
- 创建
- </button>
- </div>
- </div>
- </div>
- )}
- </div>
- )
+              <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
+                <button className="btn btn-secondary btn-sm" onClick={resetNodeConfig} style={{ flex: 1 }}>重置</button>
+                <button className="btn btn-primary btn-sm" onClick={updateNode} style={{ flex: 1 }}>更新</button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
 }
 
-const labelStyle: CSSProperties = {
- display: 'block',
- fontSize: 11,
- color: '#6b8a7a',
- marginTop: 6,
- marginBottom: 4,
- fontWeight: 600,
+// ── Compare Panel ──
+function ComparePanel({ data, onApprove, onReject, approving, onClose }: any) {
+  return (
+    <div className="card" style={{ marginBottom: 14, padding: 16, borderLeft: '4px solid #dd6b20', background: 'linear-gradient(135deg, #fffff0, #fff8e1)' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
+        <div>
+          <h3 style={{ margin: '0 0 4px', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ width: 10, height: 10, borderRadius: '50%', background: '#dd6b20', animation: 'pulse 1.5s infinite' }} />
+            AI 优化建议
+          </h3>
+          <p style={{ margin: 0, fontSize: 12, color: '#555' }}>{data.optimization.opt_id} | {data.optimization.dataset}</p>
+        </div>
+        <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: 18 }}></button>
+      </div>
+      <div style={{ fontSize: 14, color: '#3d5248', marginBottom: 10, fontWeight: 500 }}>{data.optimization.drift_summary}</div>
+      {data.optimization.changes?.length > 0 && (
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, marginBottom: 10, background: '#fff', borderRadius: 6 }}>
+          <thead><tr style={{ background: '#f7fafc' }}>
+            <th style={{ padding: '6px 10px', textAlign: 'left' }}>指标</th>
+            <th style={{ padding: '6px 10px', textAlign: 'left' }}>当前</th>
+            <th style={{ padding: '6px 10px', textAlign: 'left' }}>新值</th>
+            <th style={{ padding: '6px 10px', textAlign: 'left' }}>变化</th>
+          </tr></thead>
+          <tbody>
+            {data.optimization.changes.map((c: DriftChange, i: number) => (
+              <tr key={i} style={{ borderBottom: '1px solid #f0f0f0' }}>
+                <td style={{ padding: '6px 10px' }}>{c.field}</td>
+                <td style={{ padding: '6px 10px', color: '#718096' }}>{c.old}</td>
+                <td style={{ padding: '6px 10px', fontWeight: 600, color: '#dd6b20' }}>{c.new}</td>
+                <td style={{ padding: '6px 10px', color: c.direction?.includes('↑') || c.direction?.includes('') ? '#e53e3e' : '#38a169' }}>{c.direction} {c.change_pct}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <div style={{ fontSize: 12, color: '#718096', marginBottom: 8 }}>预估效果: {data.optimization.estimated_effect}</div>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button onClick={onApprove} disabled={approving} style={{ padding: '8px 22px', borderRadius: 6, border: 'none', background: approving ? '#a0aec0' : '#38a169', color: '#fff', fontSize: 13, fontWeight: 600, cursor: approving ? 'not-allowed' : 'pointer' }}>
+          {approving ? '...' : ' 接受优化'}
+        </button>
+        <button onClick={onReject} style={{ padding: '8px 22px', borderRadius: 6, border: '1px solid #e53e3e', background: '#fff', color: '#e53e3e', fontSize: 13, cursor: 'pointer' }}> 拒绝</button>
+      </div>
+    </div>
+  )
 }
 
-const inputStyle: CSSProperties = {
- width: '100%',
- padding: '7px 9px',
- fontSize: 12,
- borderRadius: 8,
- border: '1px solid #dde5e1',
- boxSizing: 'border-box',
-}
-
-const toolbarLabelStyle: CSSProperties = {
- display: 'block',
- fontSize: 11,
- color: '#6b8a7a',
- marginBottom: 4,
- fontWeight: 600,
-}
-
-const iconButtonStyle: CSSProperties = {
- background: 'none',
- border: 'none',
- color: '#e53e3e',
- cursor: 'pointer',
- fontSize: 12,
-}
-
-const modalInputStyle: CSSProperties = {
- width: '100%',
- padding: '8px 12px',
- borderRadius: 8,
- border: '1px solid #dde5e1',
- fontSize: 13,
-}
+const labelStyle: CSSProperties = { display: 'block', marginTop: 8, marginBottom: 3, fontSize: 11, color: '#718096', fontWeight: 600 }
+const inputStyle: CSSProperties = { width: '100%', padding: '6px 8px', borderRadius: 6, border: '1px solid #dde5e1', fontSize: 12, boxSizing: 'border-box' }

@@ -88,8 +88,8 @@ export default function Delivery() {
  不在本次原型交付范围内的企业级能力，已在合规边界文档中明确说明。
  </div>
  <div style={{ display: 'flex', gap: 10, marginTop: 16, flexWrap: 'wrap' }}>
- <a className="btn btn-primary"href="/reports">查看报告</a>
- <a className="btn btn-secondary btn-sm"href="/data">查看数据管理</a>
+ <a className="btn btn-primary"href="/data-center">查看报告</a>
+ <a className="btn btn-secondary btn-sm"href="/workbench">查看数据管理</a>
  </div>
  </div>
  </div>

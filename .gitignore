@@ -75,3 +75,28 @@ build/
 
 # mypy
 .mypy_cache/
+
+# Demo output
+demo_app/output/
+data/staging/
+data/uploads/
+data/user_uploads/
+data/pig/
+data/*.bak.*
+data/*.archived
+*.db-shm
+*.db-wal
+*.db.bak.*
+
+# Frontend dist
+frontend/dist/
+
+# Backup
+*.backup
+
+# Sealos
+sealos.yaml
+deploy_sealos.sh
+
+# Prompt drafts
+prompts/

@@ -1,0 +1,51 @@
+# Node
+frontend/node_modules
+frontend/.vite
+
+# Python
+__pycache__
+*.pyc
+*.pyo
+backend/.venv
+backend/venv
+backend/**/__pycache__
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Docs (不需要打入镜像)
+docs/
+*.md
+README.md
+
+# 数据库备份不打包进镜像
+*.bak
+*.archived
+
+# 测试和模拟数据
+tests/
+tests_output/
+demo_evolution.py
+demo_script.py
+migrate_db.py
+
+# 部署配置本身
+docker-compose.yml
+Dockerfile
+BACKUP_*
+
+# Mac
+.DS_Store
+.AppleDouble
+
+# 临时文件
+/tmp/
+*.log

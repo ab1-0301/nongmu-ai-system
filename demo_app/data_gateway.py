@@ -98,6 +98,27 @@ class DataGateway:
     def __init__(self):
         _safe_mkdir(STAGING)
 
+    # ── 安全类型转换 ──
+    @staticmethod
+    def _safe_float(value, default=0.0):
+        """安全转换为float，空字符串或None返回默认值"""
+        if value is None or value == '':
+            return default
+        try:
+            return float(value)
+        except (ValueError, TypeError):
+            return default
+
+    @staticmethod
+    def _safe_int(value, default=None):
+        """安全转换为int，空字符串或None返回默认值"""
+        if value is None or value == '':
+            return default
+        try:
+            return int(float(value))
+        except (ValueError, TypeError):
+            return default
+
     # ── CSV 文件导入 ──
     def import_csv(self, csv_path: str, record_type: str,
                    farm_id: str = "", barn_id: str = "",
@@ -124,16 +145,16 @@ class DataGateway:
                         farm_id=row.get("farm_id", farm_id),
                         barn_id=row.get("barn_id", barn_id),
                         livestock=livestock,
-                        temp_out_c=float(row.get("temp_out_c", 0)),
-                        rh_out_pct=float(row.get("rh_out_pct", 0)),
-                        wind_out_m_s=float(row.get("wind_out_m_s", 0)),
-                        rain_mm=float(row.get("rain_mm", 0)),
-                        temp_in_c=float(row.get("temp_in_c", 0)),
-                        rh_in_pct=float(row.get("rh_in_pct", 0)),
-                        ammonia_ppm=float(row.get("ammonia_ppm", 0)),
-                        heat_index_proxy=float(row.get("heat_index_proxy", row.get("thvi", 0))),
-                        co2_ppm=float(row["co2_ppm"]) if "co2_ppm" in row and row.get("co2_ppm") else None,
-                        light_hours=float(row["light_hours"]) if "light_hours" in row and row.get("light_hours") else None,
+                        temp_out_c=self._safe_float(row.get("temp_out_c")),
+                        rh_out_pct=self._safe_float(row.get("rh_out_pct")),
+                        wind_out_m_s=self._safe_float(row.get("wind_out_m_s")),
+                        rain_mm=self._safe_float(row.get("rain_mm")),
+                        temp_in_c=self._safe_float(row.get("temp_in_c")),
+                        rh_in_pct=self._safe_float(row.get("rh_in_pct")),
+                        ammonia_ppm=self._safe_float(row.get("ammonia_ppm")),
+                        heat_index_proxy=self._safe_float(row.get("heat_index_proxy", row.get("thvi"))),
+                        co2_ppm=self._safe_float(row.get("co2_ppm")) if row.get("co2_ppm") else None,
+                        light_hours=self._safe_float(row.get("light_hours")) if row.get("light_hours") else None,
                     )
                 elif record_type == "feeding":
                     rec = FeedingRecord(
@@ -142,11 +163,11 @@ class DataGateway:
                         farm_id=row.get("farm_id", farm_id),
                         barn_id=row.get("barn_id", barn_id),
                         livestock=livestock,
-                        feed_kg=float(row.get("feed_kg", 0)),
-                        water_l=float(row.get("water_l", 0)),
-                        mortality_count=float(row["mortality_count"]) if "mortality_count" in row and row.get("mortality_count") else None,
-                        egg_production=int(row["egg_production"]) if "egg_production" in row and row.get("egg_production") else None,
-                        avg_egg_weight_g=float(row["avg_egg_weight_g"]) if "avg_egg_weight_g" in row and row.get("avg_egg_weight_g") else None,
+                        feed_kg=self._safe_float(row.get("feed_kg")),
+                        water_l=self._safe_float(row.get("water_l")),
+                        mortality_count=self._safe_float(row.get("mortality_count")) if row.get("mortality_count") else None,
+                        egg_production=self._safe_int(row.get("egg_production")) if row.get("egg_production") else None,
+                        avg_egg_weight_g=self._safe_float(row.get("avg_egg_weight_g")) if row.get("avg_egg_weight_g") else None,
                     )
                 else:
                     continue

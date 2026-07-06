@@ -34,7 +34,7 @@ except Exception as exc:  # pragma: no cover - depends on local runtime
         DB_IMPORT_ERROR = exc
 
 # ── 项目路径 ──
-U300 = "/Users/sudai/Projects/农牧AI系统"
+from app.core.config import BASE_DIR as U300
 SQLITE_PATH = os.path.join(U300, "data", "agri_ai.db")
 
 # ── 数据库引擎标记 ──

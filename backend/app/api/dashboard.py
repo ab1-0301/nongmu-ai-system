@@ -6,7 +6,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Optional
 
-U300 = "/Users/sudai/Projects/农牧AI系统"
+from app.core.config import BASE_DIR as U300
 DEMO = os.path.join(U300, "demo_app")
 REPORT_DIR = os.path.join(DEMO, "output", "reports")
 TASK_DIR = os.path.join(DEMO, "output", "tasks")
@@ -136,7 +136,7 @@ def _fallback_stats() -> dict:
     
     # 统计场景数
     scene_count = 0
-    scene_db_path = os.path.join(U300, "data", "scene_db.sqlite")
+    scene_db_path = os.path.join(U300, "data", "agri_ai.db")
     if os.path.exists(scene_db_path):
         try:
             import sqlite3

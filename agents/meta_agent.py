@@ -509,6 +509,77 @@ class MetaAgent(BaseAgent):
 
             return fp.to_dict()
 
+
+        # ── 工具1b: 从指定文件提取场景指纹 ──
+        @tool(registry, description="从用户上传的指定文件提取场景指纹，而非预设数据目录")
+        def extract_scene_from_file(file_path: str) -> dict:
+            """从用户上传的文件提取场景指纹"""
+            if not os.path.exists(file_path):
+                return {"error": f"文件不存在: {file_path}"}
+
+            env_rows = _read_csv(file_path)
+            if not env_rows:
+                return {"error": "数据为空"}
+
+            # 同目录下查找饲喂数据
+            feed_path = os.path.join(os.path.dirname(file_path), "feeding_records.csv")
+            feed_rows = _read_csv(feed_path) if os.path.exists(feed_path) else []
+
+            fp = SceneFingerprint(
+                dataset="user_upload",
+                extracted_at=dt.datetime.now().isoformat(),
+                num_records=len(env_rows),
+            )
+
+            # 推断畜种
+            headers = list(env_rows[0].keys())
+            fp.livestock = "poultry" if "co2_ppm" in headers else "pig"
+
+            # 统计 farm/barn 数量
+            farms = set(r.get("farm_id", "") for r in env_rows)
+            barns = set(r.get("barn_id", "") for r in env_rows)
+            fp.num_farms = len(farms)
+            fp.num_barns = len(barns)
+
+            # 提取数值统计
+            stats = _compute_field_stats(env_rows)
+
+            fp.temp_avg = stats.get("temp_in_c", {}).get("avg", 0)
+            fp.temp_max = stats.get("temp_in_c", {}).get("max", 0)
+            fp.temp_min = stats.get("temp_in_c", {}).get("min", 0)
+            fp.temp_std = stats.get("temp_in_c", {}).get("std", 0)
+            fp.humidity_avg = stats.get("rh_in_pct", {}).get("avg", 0)
+            fp.humidity_std = stats.get("rh_in_pct", {}).get("std", 0)
+            fp.ammonia_avg = stats.get("ammonia_ppm", {}).get("avg", 0)
+            fp.ammonia_max = stats.get("ammonia_ppm", {}).get("max", 0)
+            fp.ammonia_std = stats.get("ammonia_ppm", {}).get("std", 0)
+
+            # 氨气趋势
+            fp.ammonia_trend = _compute_trend(env_rows, "ammonia_ppm")
+            am_avg = fp.ammonia_avg
+            fp.ammonia_volatility = round(fp.ammonia_std / am_avg, 3) if am_avg > 0 else 0.0
+
+            # 热应激
+            hi_field = "thvi" if fp.livestock == "poultry" else "heat_index_proxy"
+            fp.heat_index_avg = stats.get(hi_field, {}).get("avg", 0)
+            fp.heat_index_max = stats.get(hi_field, {}).get("max", 0)
+
+            # 饲喂统计
+            if feed_rows:
+                feed_stats = _compute_field_stats(feed_rows)
+                fp.feed_avg = feed_stats.get("feed_kg", {}).get("avg", 0)
+                fp.water_avg = feed_stats.get("water_l", {}).get("avg", 0)
+                fp.feed_water_ratio = (
+                    round(fp.water_avg / fp.feed_avg, 2) if fp.feed_avg > 0 else 0
+                )
+
+            # 推断季节
+            fp.season = _infer_season(fp.temp_avg)
+            # 推断风险等级
+            fp.risk_profile = _infer_risk(fp)
+
+            return fp.to_dict()
+
         # ── 工具2: 场景匹配 ──
         @tool(registry, description="在当前场景库中查找最匹配的工作流模板（精确→邻近→未匹配）")
         def match_scene(dataset: str) -> dict:
@@ -999,7 +1070,7 @@ def _compute_field_stats(rows: list[dict]) -> dict:
         vals = []
         for r in rows:
             try:
-                vals.append(float(r[field]))
+                v = r.get(field); vals.append(float(v)) if v is not None else None
             except (ValueError, TypeError):
                 pass
         if vals:
@@ -1020,7 +1091,7 @@ def _compute_trend(rows: list[dict], field: str) -> str:
     vals = []
     for r in rows:
         try:
-            vals.append(float(r[field]))
+            v = r.get(field); vals.append(float(v)) if v is not None else None
         except (ValueError, TypeError):
             pass
     if len(vals) < 7:

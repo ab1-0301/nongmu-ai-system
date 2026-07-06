@@ -243,7 +243,6 @@ class TaskCenter:
         返回汇总统计。
         """
         import random as _random
-        _random.seed(42)
 
         actions = actions or ["已检查", "已处理", "通风降温", "设备检修"]
         operators = operators or ["张三", "李四", "王五"]

@@ -121,7 +121,7 @@ export const api = {
     evolve: (dataset: string, alertType = 'ammonia') =>
       post<import('./types').EvolutionResult>('/agents/evolve', { dataset, alert_type: alertType }),
     driftCheck: (dataset: string) => post<import('./types').DriftResult>('/agents/drift-check', { dataset }),
-    analyze: (dataset: string) => post<any>('/agents/analyze', { dataset }),
+    analyze: (dataset: string, filePath?: string) => post<any>('/agents/analyze', { dataset, file_path: filePath || '' }),
     pendingOpts: () => get<import('./types').PendingOptimizations>('/agents/optimizations/pending'),
     optHistory: (limit = 50) => get<import('./types').OptimizationHistoryResp>('/agents/optimizations/history?limit=' + limit),
     approveOpt: (optId: string) => post<any>('/agents/optimizations/' + optId + '/approve'),

@@ -12,9 +12,10 @@ from pathlib import Path
 from typing import Any, Literal, Optional
 import xml.etree.ElementTree as ET
 
-U300 = "/Users/sudai/Projects/农牧AI系统"
+from app.core.config import BASE_DIR as U300
 DEMO = os.path.join(U300, "demo_app")
 DATA_DIR = os.path.join(U300, "data")
+USER_UPLOADS_DIR = os.path.join(DATA_DIR, "user_uploads")
 sys.path.insert(0, DEMO)
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
@@ -31,20 +32,30 @@ router = APIRouter()
 SUPPORTED_EXTENSIONS = {".csv", ".tsv", ".txt", ".json", ".xlsx"}
 
 
-def _auto_analyze(dataset: str, livestock: str) -> dict:
+def _auto_analyze(dataset: str, livestock: str, file_path: str = None) -> dict:
     """上传数据后自动调用 Agent 分析，返回环境评估和行动建议"""
     try:
-        from agents.meta_agent import MetaAgent
-        agent = MetaAgent()
+        from app.api.agents_api import get_agent
+        agent = get_agent()
 
-        # 尝试用 dataset 名，回退到 livestock
-        use_dataset = dataset
-        scene = agent._tool_registry.execute("extract_scene", {"dataset": use_dataset})
-        if "error" in scene and livestock:
-            # 回退到 livestock 映射的数据源
-            scene = agent._tool_registry.execute("extract_scene", {"dataset": livestock})
-            if "error" not in scene:
-                use_dataset = livestock
+        # 优先使用上传的文件路径
+        if file_path and os.path.exists(file_path):
+            scene = agent._tool_registry.execute("extract_scene_from_file", {"file_path": file_path})
+        else:
+            # 尝试用 user_uploads/latest 中的文件
+            user_env = os.path.join(USER_UPLOADS_DIR, "environment_readings.csv")
+            if os.path.exists(user_env):
+                scene = agent._tool_registry.execute("extract_scene_from_file", {"file_path": user_env})
+            else:
+                # 回退到预设数据源
+                use_dataset = dataset
+                scene = agent._tool_registry.execute("extract_scene", {"dataset": use_dataset})
+                if "error" in scene and livestock:
+                    scene = agent._tool_registry.execute("extract_scene", {"dataset": livestock})
+                    if "error" not in scene:
+                        use_dataset = livestock
+
+        use_dataset = scene.get("dataset", dataset)
 
         # 2. 场景匹配
         match = agent._tool_registry.execute("match_scene", {"dataset": use_dataset})
@@ -399,7 +410,7 @@ def list_data_sources():
             continue
         dp = os.path.join(DATA_DIR, d)
         if os.path.isdir(dp):
-            files = [f for f in os.listdir(dp) if not f.startswith("._")]
+            files = sorted([f for f in os.listdir(dp) if not f.startswith("._")], key=lambda f: os.path.getmtime(os.path.join(dp, f)), reverse=True)
             sources.append({"name": d, "files": len(files), "files_list": files[:20]})
     return sources
 
@@ -445,6 +456,32 @@ async def upload_data(
         normalized_path = os.path.join(DATA_DIR, dataset, normalized_file)
         _write_standard_csv(normalized_path, standardized_rows, record_type)
 
+        # 复制到 user_uploads/latest/ 供场景分析使用
+        os.makedirs(USER_UPLOADS_DIR, exist_ok=True)
+        if record_type == "environment":
+            dest_name = "environment_readings.csv"
+        elif record_type == "feeding":
+            dest_name = "feeding_records.csv"
+        else:
+            dest_name = normalized_file
+        dest_path = os.path.join(USER_UPLOADS_DIR, dest_name)
+        import shutil
+        shutil.copy2(normalized_path, dest_path)
+
+        # 记录上传元数据
+        meta = {
+            "filename": normalized_file,
+            "record_type": record_type,
+            "livestock": livestock,
+            "rows": len(standardized_rows),
+            "fields": detected_fields,
+            "uploaded_at": dt.datetime.now().isoformat(),
+            "source_path": normalized_path,
+        }
+        meta_path = os.path.join(USER_UPLOADS_DIR, "latest_upload.json")
+        with open(meta_path, "w", encoding="utf-8") as mf:
+            json.dump(meta, mf, ensure_ascii=False, indent=2)
+
         gw = DataGateway()
         recs = gw.import_csv(normalized_path, record_type, livestock=livestock)
 
@@ -453,8 +490,8 @@ async def upload_data(
             note_parts.append(f"已自动从 {ext[1:].upper()} 转换为标准 CSV")
         note_parts.append(f"识别字段: {', '.join(detected_fields) if detected_fields else '无'}")
 
-        # ── 自动触发 Agent 分析 ──
-        auto_analysis = _auto_analyze(dataset, livestock)
+        # ── 自动触发 Agent 分析（使用上传的文件） ──
+        auto_analysis = _auto_analyze(dataset, livestock, file_path=dest_path)
 
         return {
             "filename": normalized_file,

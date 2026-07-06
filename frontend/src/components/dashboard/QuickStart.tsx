@@ -110,7 +110,7 @@ function QuickStart({ hasData = false }: QuickStartProps) {
 
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
         <button
-          onClick={() => navigate('/data-center')}
+          onClick={() => navigate('/workbench')}
           style={{
             padding: '10px 20px',
             background: '#2563eb',
@@ -125,7 +125,7 @@ function QuickStart({ hasData = false }: QuickStartProps) {
           上传数据
         </button>
         <button
-          onClick={() => navigate('/data-center', { state: { tab: 'data' } })}
+          onClick={() => navigate('/workbench', { state: { tab: 'data' } })}
           style={{
             padding: '10px 20px',
             background: '#fff',

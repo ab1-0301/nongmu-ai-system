@@ -17,10 +17,10 @@ const rolePermissions: Record<string, string[]> = {
 }
 
 const roleDestinations: Record<string, { label: string; href: string; tip: string }> = {
- admin: { label: '进入数据管理', href: '/data', tip: '适合先检查数据接入、脱敏和上传结果。' },
- operator: { label: '进入流程编辑', href: '/workflows', tip: '适合继续配置节点、参数和流程连线。' },
- data_admin: { label: '进入数据管理', href: '/data', tip: '适合继续上传数据、人工录入或传感器推送。' },
- viewer: { label: '查看分析报告', href: '/reports', tip: '适合直接查看报告和任务闭环结果。' },
+ admin: { label: '进入工作台', href: '/workbench', tip: '适合先检查数据接入、脱敏和上传结果。' },
+ operator: { label: '进入工作台', href: '/workbench', tip: '适合继续配置节点、参数和流程连线。' },
+ data_admin: { label: '进入工作台', href: '/workbench', tip: '适合继续上传数据、人工录入或传感器推送。' },
+ viewer: { label: '查看数据中心', href: '/data-center', tip: '适合直接查看报告和任务闭环结果。' },
 }
 
 export default function Profile() {
@@ -135,8 +135,8 @@ export default function Profile() {
  )}
  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 4 }}>
  <a className="btn btn-secondary btn-sm"href="/">返回首页</a>
- <a className="btn btn-secondary btn-sm"href="/history">查看运行历史</a>
- <a className="btn btn-secondary btn-sm"href="/reports">查看报告</a>
+ <a className="btn btn-secondary btn-sm"href="/data-center">查看运行历史</a>
+ <a className="btn btn-secondary btn-sm"href="/data-center">查看报告</a>
  <button className="btn btn-secondary btn-sm"onClick={logout}>退出登录</button>
  </div>
  </div>

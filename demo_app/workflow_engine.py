@@ -691,6 +691,11 @@ class WorkflowEngine:
     def _write_outputs(self, run_id: str, started_at: str) -> dict:
         """通过 TaskCenter 导出增强任务数据 + 流转日志"""
         tc = self.ctx.get("task_center")
+        # 若工作流没有回写节点，自动模拟闭环处置（默认90%闭环率）
+        _node_types = {n["id"]: n["type"] for n in self.template.get("nodes", [])}
+        _has_writeback = any(_node_types.get(nid) == "writeback" for nid in self.ctx.executed_nodes)
+        if not _has_writeback and len(tc) > 0:
+            tc.simulate_disposition(close_rate=0.9)
         tasks_out = tc.export_csv()
         feedback_out = tc.export_csv(
             os.path.join(OUT_DIR, "feedback_" + run_id + ".csv")

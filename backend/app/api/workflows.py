@@ -1,7 +1,7 @@
 """工作流管理 API"""
 import os, sys, json, datetime as dt
 
-U300 = "/Users/sudai/Projects/农牧AI系统"
+from app.core.config import BASE_DIR as U300
 DEMO = os.path.join(U300, "demo_app")
 TEMPLATE_DIR = os.path.join(U300, "workflow_templates")
 sys.path.insert(0, DEMO)

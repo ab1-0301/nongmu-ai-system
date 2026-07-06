@@ -1,11 +1,18 @@
 import { useState, useCallback, useEffect, useRef, lazy, Suspense } from 'react'
 import { api } from '../api'
 
-type SharedWorkflow = { workflowId?: string; workflowName?: string } | null
+type UploadInfo = {
+  filename: string
+  record_type: string
+  livestock: string
+  rows: number
+  fields: string[]
+  uploaded_at: string
+} | null
 
 export default function Workbench() {
-  const [tab, setTab] = useState<'data' | 'evolution' | 'workflow'>('data')
-  const [sharedWf, setSharedWf] = useState<SharedWorkflow>(null)
+  const [tab, setTab] = useState<'data' | 'analyze'>('data')
+  const [uploadInfo, setUploadInfo] = useState<UploadInfo>(null)
   const [firstVisit, setFirstVisit] = useState(true)
 
   useEffect(() => {
@@ -13,22 +20,20 @@ export default function Workbench() {
     if (visited) setFirstVisit(false)
   }, [])
 
+
+  const handleUploadDone = useCallback((info: UploadInfo) => {
+    setUploadInfo(info)
+    setTab('analyze')
+  }, [])
   const dismissGuide = () => {
     localStorage.setItem('workbench_visited', '1')
     setFirstVisit(false)
   }
 
-  const loadToEditor = useCallback((id: string, name: string) => {
-    setSharedWf({ workflowId: id, workflowName: name })
-    setTab('workflow')
-  }, [])
-
-  const clearShared = useCallback(() => setSharedWf(null), [])
 
   const tabs = [
-    { key: 'data' as const, label: '数据源', desc: '底层: 上传原料', color: '#2874a6', bg: '#eaf6fa' },
-    { key: 'evolution' as const, label: '场景进化', desc: '中层: 分析匹配', color: '#6b46c1', bg: '#f4eefb' },
-    { key: 'workflow' as const, label: '流程设计', desc: '顶层: 执行落地', color: '#1a6b5b', bg: '#e6f4f1' },
+    { key: 'data' as const, label: '数据源', desc: '上传原料', color: '#2874a6', bg: '#eaf6fa' },
+    { key: 'analyze' as const, label: '分析 & 编排', desc: '场景分析 + 流程编辑', color: '#6b46c1', bg: '#f4eefb' },
   ]
 
   return (
@@ -43,7 +48,7 @@ export default function Workbench() {
       {/* 首次访问引导 */}
       {firstVisit && (
         <div className="status-msg info" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span>工作台采用三层架构：先上传数据，再 AI 分析场景，最后编排工作流。建议从左到右依次操作。</span>
+          <span>先上传数据，然后在右侧面板中一边分析场景指纹一边编排工作流。</span>
           <button onClick={dismissGuide} className="btn btn-sm btn-secondary" style={{ flexShrink: 0 }}>知道了</button>
         </div>
       )}
@@ -60,13 +65,13 @@ export default function Workbench() {
               background: tab === key ? color : bg,
               color: tab === key ? '#fff' : color,
               opacity: tab === key || tabs.findIndex(t => t.key === tab) > i ? 1 : .4,
-            }}>{{ data: '底层', evolution: '中层', workflow: '顶层' }[key]}</span>
+            }}>{{ data: '数据', analyze: '分析 & 编排' }[key]}</span>
             <span style={{ fontWeight: 700, fontSize: 14, color: tab === key ? color : '#b0bdb5' }}>{label}</span>
-            {i < 2 && <span className="level-arrow active" style={{ color: tabs.findIndex(t => t.key === tab) > i ? color : '#b0bdb5' }}>&rarr;</span>}
+            {i < 1 && <span className="level-arrow active" style={{ color: tabs.findIndex(t => t.key === tab) > i ? color : '#b0bdb5' }}>&rarr;</span>}
           </span>
         ))}
         <span style={{ marginLeft: 'auto', fontSize: 11, color: '#6b8a7a' }}>
-          {tab === 'data' ? '上传数据，为分析提供原料' : tab === 'evolution' ? 'AI 分析场景，匹配工作流' : '编排执行，让方案落地'}
+          {tab === 'data' ? '上传数据，为分析提供原料' : 'AI 分析 + 流程编排，一站式完成'}
         </span>
       </div>
 
@@ -90,9 +95,8 @@ export default function Workbench() {
 
       {/* 内容 */}
       <Suspense fallback={<Loading />}>
-        {tab === 'data' && <DataSlot onUploadDone={() => setTab('evolution')} />}
-        {tab === 'evolution' && <EvoSlot onLoadToEditor={loadToEditor} />}
-        {tab === 'workflow' && <FlowSlot sharedWf={sharedWf} onClear={clearShared} />}
+        {tab === 'data' && <DataSlot onUploadDone={handleUploadDone} />}
+        {tab === 'analyze' && <AnalyzeFlowPanel uploadInfo={uploadInfo} />}
       </Suspense>
     </div>
   )
@@ -100,47 +104,113 @@ export default function Workbench() {
 
 const Loading = () => <div className="card" style={{ textAlign: 'center', padding: 48, color: '#6b8a7a' }}>加载中...</div>
 
-// 底层：数据源（完整上传功能）
+
+// 底层：数据源
 const DataManagerLazy = lazy(() => import('./DataManager'))
-function DataSlot({ onUploadDone }: { onUploadDone: () => void }) {
+function DataSlot({ onUploadDone }: { onUploadDone: (info: UploadInfo) => void }) {
+
   return (
     <div>
       <div className="status-msg info" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <span>数据源: 上传原始数据，系统自动识别字段并转换为标准 CSV。</span>
-        <button className="btn btn-sm btn-primary" onClick={onUploadDone}>
-          上传完成，去场景分析 →
+        <button className="btn btn-sm btn-primary" onClick={() => onUploadDone(null)}>
+          上传完成，去分析 \去分析 &amp; 编排 &rarr; 编排 →
         </button>
       </div>
-      <Suspense fallback={<Loading />}><DataManagerLazy /></Suspense>
+      <Suspense fallback={<Loading />}><DataManagerLazy onUploadDone={onUploadDone} /></Suspense>
+
     </div>
   )
 }
 
-// 中层：场景进化（集成一键分析）
+// 分析 & 编排（合并面板）
 const AgentCenterLazy = lazy(() => import('./AgentCenter'))
-function EvoSlot({ onLoadToEditor }: { onLoadToEditor: (id: string, name: string) => void }) {
+const WorkflowEditorLazy = lazy(() => import('./WorkflowEditor'))
+
+type FileItem = { path: string; name: string; record_type: string }
+
+function AnalyzeFlowPanel({ uploadInfo }: { uploadInfo: UploadInfo }) {
   const [dataset, setDataset] = useState('pig')
   const [analyzing, setAnalyzing] = useState(false)
   const [result, setResult] = useState<any>(null)
   const [error, setError] = useState('')
+  const [uploadFiles, setUploadFiles] = useState<FileItem[]>([])
+  const [selectedFile, setSelectedFile] = useState("")
+  const [workflowId, setWorkflowId] = useState("")
+  const [loadingFiles, setLoadingFiles] = useState(true)
+  const [reloadKey, setReloadKey] = useState(0)
 
+  useEffect(() => {
+    if (uploadInfo?.livestock) {
+      setDataset(uploadInfo.livestock === 'pig' ? 'pig' : 'poultry')
+    }
+  }, [uploadInfo])
+
+  // 加载上传文件历史列表
+  const loadFiles = useCallback(() => {
+    setLoadingFiles(true)
+    api.data.sources().then((srcs: any) => {
+      const files: FileItem[] = []
+      for (const ds of srcs || []) {
+        for (const f of ds.files_list || []) {
+          const fullPath = `data/${ds.name}/${f}`
+          const recordType = f.toLowerCase().includes('feeding') ? 'feeding' : 'environment'
+          files.push({ path: fullPath, name: f, record_type: recordType })
+        }
+      }
+      // 按文件名倒序（最新的在前）
+      files.sort((a, b) => b.name.localeCompare(a.name))
+      setUploadFiles(files)
+      if (files.length > 0 && !selectedFile) {
+        setSelectedFile(files[0].path)
+        // 自动推断畜种
+        const fname = files[0].name.toLowerCase()
+        if (fname.includes("poultry") || fname.includes("家禽") || fname.includes("鸡") || fname.includes("鸭")) {
+          setDataset("poultry")
+        } else {
+          setDataset("pig")
+        }
+      }
+    }).catch(() => {}).finally(() => setLoadingFiles(false))
+  }, [selectedFile])
+
+  useEffect(() => {
+    loadFiles()
+  }, [])
+
+  // 监听 AgentCenter 的加载事件
   useEffect(() => {
     const h = (e: Event) => {
       const d = (e as CustomEvent).detail
-      if (d?.workflowId) onLoadToEditor(d.workflowId, d.workflowName || d.workflowId)
+      if (d?.workflowId) loadWorkflowIntoEditor(d.workflowId, d.workflowName || d.workflowId)
     }
     window.addEventListener('agent-load-to-editor', h)
     return () => window.removeEventListener('agent-load-to-editor', h)
-  }, [onLoadToEditor])
+  }, [])
+
+  const loadWorkflowIntoEditor = (wfId: string, wfName: string) => {
+    setWorkflowId(wfId)
+    setReloadKey(k => k + 1)
+    import('../api').then(({ api }) => {
+      api.workflows.get(wfId)
+        .then(t => window.dispatchEvent(new CustomEvent('workbench-load-wf', { detail: { template: t, name: wfName } })))
+        .catch(() => {})
+    })
+  }
 
   const handleAnalyze = async () => {
     setAnalyzing(true)
     setResult(null)
     setError('')
     try {
-      const res = await api.agents.analyze(dataset)
+      const filePath = selectedFile || undefined
+      const res = await api.agents.analyze(dataset, filePath)
       setResult(res)
-      if (!res.success) setError(res.message || '分析失败')
+      if (!res.success) {
+        setError(res.message || '分析失败')
+      } else if (res.match?.workflow_id) {
+        loadWorkflowIntoEditor(res.match.workflow_id, res.match.workflow_name || res.match.workflow_id)
+      }
     } catch (e: any) {
       setError(e.message || '请求失败')
     } finally {
@@ -149,126 +219,232 @@ function EvoSlot({ onLoadToEditor }: { onLoadToEditor: (id: string, name: string
   }
 
   return (
-    <div>
-      {/* 一键场景分析区域 */}
-      <div style={{
-        background: 'linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%)',
-        border: '1px solid #c4b5fd',
-        borderRadius: 12,
-        padding: 20,
-        marginBottom: 16,
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', marginBottom: 12 }}>
-          <div>
-            <div style={{ fontWeight: 600, fontSize: 14, color: '#5b21b6' }}>  一键场景分析</div>
-            <div style={{ fontSize: 11, color: '#7c3aed' }}>提取场景指纹 → 匹配工作流 → 执行分析 → 生成报告</div>
+    <div style={{ display: 'flex', gap: 16, minHeight: 'calc(100vh - 220px)' }}>
+      {/* 左侧面板：场景分析 */}
+      <div style={{ width: 420, flexShrink: 0, overflowY: 'auto', maxHeight: 'calc(100vh - 180px)' }}>
+        
+        {/* 数据来源提示 */}
+        {uploadInfo && (
+          <div style={{
+            background: '#f0fdf4', border: '1px solid #86efac', borderRadius: 10,
+            padding: '10px 16px', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12,
+          }}>
+            <span style={{ fontSize: 20 }}>✅</span>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: '#065f46' }}>
+                已加载上传数据：{uploadInfo.filename}
+              </div>
+              <div style={{ fontSize: 11, color: '#6b8a7a' }}>
+                {uploadInfo.rows} 行 · {uploadInfo.record_type === 'feeding' ? '🍽️ 饲喂记录' : '🌡️ 环境数据'}
+              </div>
+            </div>
+            <span style={{ padding: '3px 8px', background: '#059669', color: '#fff', borderRadius: 6, fontSize: 11, fontWeight: 600 }}>
+              {uploadInfo.livestock === 'poultry' ? '🐔 家禽' : '🐷 生猪'}
+            </span>
           </div>
-          <select
-            value={dataset}
-            onChange={e => setDataset(e.target.value)}
-            style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid #c4b5fd', fontSize: 13 }}
-          >
-            <option value="pig">生猪养殖</option>
-            <option value="poultry">家禽养殖</option>
-            <option value="pig_multi">多猪场</option>
-          </select>
+        )}
+
+        {/* 分析控制区 */}
+        <div style={{
+          background: 'linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%)',
+          border: '1px solid #c4b5fd', borderRadius: 12, padding: 16, marginBottom: 12,
+        }}>
+          <div>
+            <div style={{ fontWeight: 600, fontSize: 14, color: '#5b21b6', marginBottom: 2 }}>🔍 场景分析</div>
+            <div style={{ fontSize: 11, color: '#7c3aed', marginBottom: 10 }}>
+              提取场景指纹 → 匹配工作流 → 执行分析
+            </div>
+          </div>
+
+          {/* 数据源选择 */}
+          <div style={{ marginBottom: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+              <label style={{ fontSize: 11, color: '#5b21b6', fontWeight: 600 }}>📁 选择数据源</label>
+              <button
+                onClick={loadFiles}
+                disabled={loadingFiles}
+                style={{
+                  padding: '2px 8px', fontSize: 10, borderRadius: 4, border: '1px solid #c4b5fd',
+                  background: loadingFiles ? '#e9d5ff' : '#fff', color: '#7c3aed', 
+                  cursor: loadingFiles ? 'not-allowed' : 'pointer', fontWeight: 600,
+                }}
+              >
+                {loadingFiles ? '⏳ 加载中' : '🔄 刷新'}
+              </button>
+            </div>
+            {loadingFiles ? (
+              <div style={{ fontSize: 12, color: '#7c3aed', padding: '12px', background: '#f5f3ff', borderRadius: 6, textAlign: 'center' }}>
+                ⏳ 加载数据源列表...
+              </div>
+            ) : uploadFiles.length > 0 ? (
+              <div style={{ maxHeight: 200, overflowY: 'auto', border: '2px solid #7c3aed', borderRadius: 8, background: '#fff' }}>
+                {uploadFiles.map(f => (
+                  <div
+                    key={f.path}
+                    onClick={() => {
+                      setSelectedFile(f.path)
+                      // 自动推断畜种
+                      const fname = f.name.toLowerCase()
+                      if (fname.includes('poultry') || fname.includes('家禽') || fname.includes('鸡') || fname.includes('鸭')) {
+                        setDataset('poultry')
+                      } else {
+                        setDataset('pig')
+                      }
+                    }}
+                    style={{
+                      padding: '10px 12px', cursor: 'pointer',
+                      background: selectedFile === f.path ? '#f5f3ff' : 'transparent',
+                      borderBottom: '1px solid #e9d5ff',
+                      display: 'flex', alignItems: 'center', gap: 10,
+                      transition: 'background .15s',
+                    }}
+                    onMouseEnter={e => { if (selectedFile !== f.path) e.currentTarget.style.background = '#faf5ff' }}
+                    onMouseLeave={e => { if (selectedFile !== f.path) e.currentTarget.style.background = 'transparent' }}
+                  >
+                    <input
+                      type="radio"
+                      checked={selectedFile === f.path}
+                      onChange={() => {}}
+                      style={{ flexShrink: 0, cursor: 'pointer' }}
+                    />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ 
+                        fontSize: 12, 
+                        fontWeight: selectedFile === f.path ? 600 : 400, 
+                        color: '#3730a3', 
+                        overflow: 'hidden', 
+                        textOverflow: 'ellipsis', 
+                        whiteSpace: 'nowrap' 
+                      }}>
+                        {f.name}
+                      </div>
+                      <div style={{ fontSize: 10, color: '#7c3aed', marginTop: 2 }}>
+                        {f.record_type === 'feeding' ? '🍽️ 饲喂记录' : '🌡️ 环境数据'}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div style={{ fontSize: 12, color: '#dc2626', padding: '10px', background: '#fef2f2', borderRadius: 6, border: '1px solid #fecaca' }}>
+                ⚠️ 暂无数据文件，请先上传
+              </div>
+            )}
+          </div>
+
+          {/* 畜种选择：按钮组 */}
+          <div style={{ marginBottom: 12 }}>
+            <label style={{ fontSize: 11, color: '#5b21b6', fontWeight: 600, display: 'block', marginBottom: 6 }}>🐾 畜种</label>
+            <div style={{ display: 'flex', gap: 8 }}>
+              {[
+                { value: 'pig', label: '🐷 生猪', color: '#c2410c', bg: '#fed7aa' },
+                { value: 'poultry', label: '🐔 家禽', color: '#ea580c', bg: '#fef3c7' },
+              ].map(({ value, label, color, bg }) => (
+                <button
+                  key={value}
+                  onClick={() => setDataset(value)}
+                  style={{
+                    flex: 1, padding: '10px', fontSize: 13, fontWeight: 600, borderRadius: 8,
+                    border: dataset === value ? `2px solid ${color}` : '2px solid #e9d5ff',
+                    background: dataset === value ? color : '#fff',
+                    color: dataset === value ? '#fff' : color,
+                    cursor: 'pointer', transition: 'all .2s',
+                    boxShadow: dataset === value ? '0 2px 4px rgba(0,0,0,.1)' : 'none',
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <button
             className="btn btn-primary"
             onClick={handleAnalyze}
-            disabled={analyzing}
+            disabled={analyzing || uploadFiles.length === 0}
             style={{
-              background: analyzing ? '#94a3b8' : 'linear-gradient(135deg, #7c3aed, #8b5cf6)',
-              border: 'none',
-              padding: '8px 20px',
-              borderRadius: 8,
-              fontWeight: 600,
+              width: '100%', 
+              background: analyzing || uploadFiles.length === 0 ? '#94a3b8' : 'linear-gradient(135deg, #7c3aed, #8b5cf6)',
+              border: 'none', padding: '12px 0', borderRadius: 8, fontWeight: 600, 
+              cursor: analyzing || uploadFiles.length === 0 ? 'not-allowed' : 'pointer',
+              fontSize: 14,
             }}
           >
-            {analyzing ? '⏳ 分析中...' : '▶ 开始分析'}
+            {analyzing ? '⏳ 分析中...' : '🚀 开始分析'}
           </button>
         </div>
 
         {/* 分析结果 */}
-        {result && (
-          <div style={{ marginTop: 12 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
-              <div style={{ background: '#fff', border: '1px solid #ddd6fe', borderRadius: 8, padding: 12 }}>
-                <div style={{ fontSize: 11, color: '#7c3aed', marginBottom: 4, fontWeight: 600 }}>  场景识别</div>
-                <div style={{ fontSize: 12, lineHeight: 1.8 }}>
-                  <div>畜种: <strong>{result.extract?.livestock || '-'}</strong></div>
-                  <div>季节: <strong>{result.extract?.season || '-'}</strong></div>
-                  <div>风险: <strong style={{ color: result.extract?.risk_profile === 'high_risk' ? '#dc2626' : '#059669' }}>
-                    {result.extract?.risk_profile || '-'}
-                  </strong></div>
-                </div>
-              </div>
-              <div style={{ background: '#fff', border: '1px solid #ddd6fe', borderRadius: 8, padding: 12 }}>
-                <div style={{ fontSize: 11, color: '#7c3aed', marginBottom: 4, fontWeight: 600 }}>  场景匹配</div>
-                <div style={{ fontSize: 12, lineHeight: 1.8 }}>
-                  <div>类型: <strong>{result.match?.match_type === 'exact' ? '✅ 精确' : '  邻近'}</strong></div>
-                  <div>相似度: <strong>{(result.match?.similarity * 100)?.toFixed(0) || '-'}%</strong></div>
-                  <div>工作流: <strong>{result.match?.workflow_id || '-'}</strong></div>
-                </div>
-              </div>
-              <div style={{ background: '#fff', border: '1px solid #ddd6fe', borderRadius: 8, padding: 12 }}>
-                <div style={{ fontSize: 11, color: '#7c3aed', marginBottom: 4, fontWeight: 600 }}>  执行结果</div>
-                <div style={{ fontSize: 12, lineHeight: 1.8 }}>
-                  <div>任务: <strong>{result.run?.total_tasks ?? 0}</strong></div>
-                  <div>已关闭: <strong>{result.run?.closed ?? 0}</strong></div>
-                  <div>闭环率: <strong>{result.run?.close_rate ?? 0}%</strong></div>
-                </div>
-              </div>
+        {result && result.success && (
+          <div style={{
+            background: '#fff', borderRadius: 10, padding: 12, marginBottom: 12,
+            boxShadow: '0 1px 3px rgba(0,0,0,.06)', borderLeft: '4px solid #38a169',
+          }}>
+            <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 8, color: '#1a6b5b' }}>✅ 分析结果</div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              <MiniMetric label="畜种" value={result.extract?.livestock || '-'} />
+              <MiniMetric label="季节" value={result.extract?.season || '-'} />
+              <MiniMetric label="氨气均值" value={(result.extract?.ammonia_avg ?? '-') + ' ppm'} 
+                color={result.extract?.ammonia_avg > 25 ? '#dc2626' : result.extract?.ammonia_avg > 15 ? '#e67e22' : undefined} />
+              <MiniMetric label="风险等级" value={result.extract?.risk_profile || '-'} 
+                color={result.extract?.risk_profile === 'high_risk' ? '#dc2626' : result.extract?.risk_profile === 'attention' ? '#e67e22' : '#38a169'} />
             </div>
-            <div style={{
-              marginTop: 8,
-              padding: '6px 10px',
-              background: result.success ? '#f0fdf4' : '#fef2f2',
-              border: `1px solid ${result.success ? '#86efac' : '#fca5a5'}`,
-              borderRadius: 6,
-              fontSize: 12,
-              color: result.success ? '#065f46' : '#991b1b',
-            }}>
-              {result.message}
+            <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid #f0f0f0', fontSize: 12, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              <div>匹配: <strong style={{ color: '#6b46c1' }}>{result.match?.match_type === 'exact' ? '✅ 精确' : '🔍 邻近'}</strong></div>
+              <div>闭环率: <strong>{result.run?.close_rate ?? 0}%</strong></div>
+              <div style={{ gridColumn: '1 / -1' }}>
+                工作流: <code style={{ fontSize: 10, background: '#f5f3ff', padding: '1px 4px', borderRadius: 3 }}>{result.match?.workflow_id || '-'}</code>
+              </div>
             </div>
           </div>
         )}
+
         {error && (
-          <div style={{ marginTop: 8, padding: '6px 10px', background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: 6, fontSize: 12, color: '#991b1b' }}>
-            ❌ {error}
+          <div style={{ background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: 8, padding: 10, marginBottom: 12, fontSize: 12, color: '#991b1b' }}>
+            ⚠️ {error}
           </div>
         )}
+
+        {/* Meta-Agent AgentCenter */}
+        <details style={{ background: '#f7faf8', borderRadius: 10, padding: 12 }}>
+          <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 600, color: '#5b21b6' }}>
+            ⚙️ 高级进化: 场景库 & 进化历史
+          </summary>
+          <div style={{ marginTop: 8 }}>
+            <Suspense fallback={<Loading />}><AgentCenterLazy /></Suspense>
+          </div>
+        </details>
       </div>
 
-      {/* Meta-Agent 场景进化组件 */}
-      <div className="status-msg info">场景进化: AI 分析场景指纹，自动生成优化方案。以下为 Meta-Agent 管理的场景库和进化历史。</div>
-      <Suspense fallback={<Loading />}><AgentCenterLazy /></Suspense>
+      {/* 右侧面板：流程编辑器 */}
+      <div style={{
+        flex: 1, minWidth: 0, background: '#fff', borderRadius: 12,
+        boxShadow: '0 1px 3px rgba(0,0,0,.06)', overflow: 'hidden',
+        display: 'flex', flexDirection: 'column',
+      }}>
+        <div style={{
+          padding: '10px 16px', borderBottom: '1px solid #e2e8f0',
+          display: 'flex', alignItems: 'center', gap: 8, background: '#f7faf8',
+        }}>
+          <span style={{ fontSize: 14, fontWeight: 600, color: '#1a6b5b' }}>⚙️ 流程编辑器</span>
+          {workflowId && (
+            <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 4, background: '#e6f4f1', color: '#1a6b5b' }}>
+              {workflowId}
+            </span>
+          )}
+        </div>
+        <div style={{ flex: 1, overflow: 'auto' }} key={reloadKey}>
+          <Suspense fallback={<Loading />}><WorkflowEditorLazy /></Suspense>
+        </div>
+      </div>
     </div>
   )
 }
-
-// 顶层
-const WorkflowEditorLazy = lazy(() => import('./WorkflowEditor'))
-function FlowSlot({ sharedWf, onClear }: { sharedWf: SharedWorkflow; onClear: () => void }) {
-  const loaded = useRef(false)
-  useEffect(() => {
-    if (sharedWf?.workflowId && !loaded.current) {
-      loaded.current = true
-      import('../api').then(({ api }) => {
-        api.workflows.get(sharedWf!.workflowId!)
-          .then(t => window.dispatchEvent(new CustomEvent('workbench-load-wf', { detail: { template: t } })))
-          .catch(() => loaded.current = false)
-          .finally(() => onClear())
-      })
-    }
-  }, [sharedWf?.workflowId])
-
+function MiniMetric({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
-    <div>
-      <div className="status-msg info" style={{ display: 'flex', justifyContent: 'space-between' }}>
-        <span>流程设计: 接收中层优化方案，编排工作流，让策略落地执行。</span>
-        {sharedWf && <span className="badge badge-warning">进化方案已载入</span>}
-      </div>
-      <Suspense fallback={<Loading />}><WorkflowEditorLazy /></Suspense>
+    <div style={{ background: '#f7fafc', borderRadius: 6, padding: '6px 8px' }}>
+      <div style={{ fontSize: 10, color: '#718096' }}>{label}</div>
+      <div style={{ fontSize: 13, fontWeight: 600, color: color || '#2d3748' }}>{value}</div>
     </div>
   )
 }

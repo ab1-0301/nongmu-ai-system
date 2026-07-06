@@ -1,30 +1,36 @@
 {
   "workflow_id": "ammonia-winter-pig-v1",
   "version": "1.0.0",
-  "name": "冬季猪舍氨气智能监控工作流",
+  "name": "pig-winter-自动生成",
   "publish_status": "published",
+  "livestock": "pig",
+  "category": "ammonia",
   "nodes": [
     {
       "id": "t1",
       "type": "trigger",
       "label": "氨气触发",
+      "x": 0,
+      "y": 0,
       "config": {
         "source": "environment_readings",
         "field": "ammonia_ppm",
         "comparison": "gte",
-        "threshold": 8
+        "threshold": 10
       }
     },
     {
       "id": "c1",
       "type": "condition",
       "label": "严重度分级",
+      "x": 0,
+      "y": 0,
       "config": {
         "field": "ammonia_ppm",
         "branches": {
           "HIGH": {
             "comparison": "gte",
-            "value": 12
+            "value": 14
           },
           "MEDIUM": {
             "default": true
@@ -36,26 +42,35 @@
       "id": "a1",
       "type": "ai",
       "label": "AI分析",
+      "x": 0,
+      "y": 0,
       "config": {
         "model_type": "deepseek",
-        "alert_type": "ammonia"
+        "alert_type": "ammonia",
+        "output_context_key": "ai_advice"
       }
     },
     {
       "id": "t2",
       "type": "task",
       "label": "创建任务",
+      "x": 0,
+      "y": 0,
       "config": {
         "severity": "HIGH",
-        "assignee": "运维人员"
+        "assignee": "运维人员",
+        "output_context_key": "tasks"
       }
     },
     {
       "id": "r1",
       "type": "report",
       "label": "生成报告",
+      "x": 0,
+      "y": 0,
       "config": {
-        "format": "html"
+        "format": "dashboard",
+        "output_dir": "output/reports/"
       }
     }
   ],
@@ -66,7 +81,13 @@
     },
     {
       "from": "c1",
-      "to": "a1"
+      "to": "a1",
+      "condition": "HIGH"
+    },
+    {
+      "from": "c1",
+      "to": "t2",
+      "condition": "MEDIUM"
     },
     {
       "from": "a1",

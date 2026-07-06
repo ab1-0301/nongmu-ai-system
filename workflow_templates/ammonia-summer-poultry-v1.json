@@ -1,0 +1,101 @@
+{
+  "workflow_id": "ammonia-summer-poultry-v1",
+  "version": "1.0.0",
+  "name": "poultry-summer-自动生成",
+  "publish_status": "published",
+  "livestock": "poultry",
+  "category": "ammonia",
+  "nodes": [
+    {
+      "id": "t1",
+      "type": "trigger",
+      "label": "氨气触发",
+      "x": 0,
+      "y": 0,
+      "config": {
+        "source": "environment_readings",
+        "field": "ammonia_ppm",
+        "comparison": "gte",
+        "threshold": 10
+      }
+    },
+    {
+      "id": "c1",
+      "type": "condition",
+      "label": "严重度分级",
+      "x": 0,
+      "y": 0,
+      "config": {
+        "field": "ammonia_ppm",
+        "branches": {
+          "HIGH": {
+            "comparison": "gte",
+            "value": 14
+          },
+          "MEDIUM": {
+            "default": true
+          }
+        }
+      }
+    },
+    {
+      "id": "a1",
+      "type": "ai",
+      "label": "AI分析",
+      "x": 0,
+      "y": 0,
+      "config": {
+        "model_type": "deepseek",
+        "alert_type": "ammonia",
+        "output_context_key": "ai_advice"
+      }
+    },
+    {
+      "id": "t2",
+      "type": "task",
+      "label": "创建任务",
+      "x": 0,
+      "y": 0,
+      "config": {
+        "severity": "HIGH",
+        "assignee": "运维人员",
+        "output_context_key": "tasks"
+      }
+    },
+    {
+      "id": "r1",
+      "type": "report",
+      "label": "生成报告",
+      "x": 0,
+      "y": 0,
+      "config": {
+        "format": "dashboard",
+        "output_dir": "output/reports/"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "t1",
+      "to": "c1"
+    },
+    {
+      "from": "c1",
+      "to": "a1",
+      "condition": "HIGH"
+    },
+    {
+      "from": "c1",
+      "to": "t2",
+      "condition": "MEDIUM"
+    },
+    {
+      "from": "a1",
+      "to": "t2"
+    },
+    {
+      "from": "t2",
+      "to": "r1"
+    }
+  ]
+}

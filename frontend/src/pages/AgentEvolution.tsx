@@ -9,6 +9,35 @@ import type {
 const DATASETS = ['pig', 'pig_multi', 'poultry'] as const
 const ALERT_TYPES = ['ammonia', 'heat_stress', 'feeding'] as const
 
+interface VerificationPlan {
+ plan_id: string
+ workflow_old: string
+ workflow_new: string
+ stage: string
+ status: string
+ pilot_scenarios: string[]
+ expand_scenarios: string[]
+ observation_days: number
+ baseline_close_rate: number
+ baseline_false_positive: number
+ created_at: string
+ started_at: string
+ completed_at: string
+}
+
+interface VerificationSummary {
+ avg_close_rate: number
+ total_false_positive: number
+ total_tasks: number
+ days_elapsed: number
+ observation_days: number
+ baseline_close_rate: number
+ baseline_false_positive: number
+ close_rate_change: number
+ false_positive_change: number
+ is_improving: boolean
+}
+
 export default function AgentEvolution() {
  const navigate = useNavigate()
  const [status, setStatus] = useState<AgentStatus | null>(null)
@@ -24,31 +53,58 @@ export default function AgentEvolution() {
  const [error, setError] = useState('')
  const [log, setLog] = useState<string[]>([])
 
+ // 验证计划相关状态
+ const [verificationPlans, setVerificationPlans] = useState<VerificationPlan[]>([])
+ const [selectedPlan, setSelectedPlan] = useState<string | null>(null)
+ const [planDetails, setPlanDetails] = useState<any>(null)
+ const [showCreatePlan, setShowCreatePlan] = useState(false)
+ const [newPlan, setNewPlan] = useState({
+   workflow_old: '',
+   workflow_new: '',
+   pilot_scenarios: '',
+   observation_days: 7,
+   rollback_threshold_close_rate: 5.0,
+   rollback_threshold_false_positive: 3
+ })
+
  const addLog = (msg: string) => setLog(prev => [...prev.slice(-50), `${new Date().toLocaleTimeString()} ${msg}`])
 
  const refreshAll = useCallback(async () => {
- try {
- const [s, sc] = await Promise.all([
- api.agents.status().catch(() => null),
- api.agents.listScenes().catch(() => null),
- ])
- setStatus(s)
- setScenes(sc)
- } catch {}
+   try {
+     const [s, sc] = await Promise.all([
+       api.agents.status().catch(() => null),
+       api.agents.listScenes().catch(() => null),
+     ])
+     setStatus(s)
+     setScenes(sc)
+   } catch {}
  }, [])
 
  const refreshOpts = useCallback(async () => {
- try {
- const [p, h] = await Promise.all([
- api.agents.pendingOpts(),
- api.agents.optHistory(30),
- ])
- setPendingOpts(p)
- setOptHistory(h.items || [])
- } catch {}
+   try {
+     const [p, h] = await Promise.all([
+       api.agents.pendingOpts(),
+       api.agents.optHistory(30),
+     ])
+     setPendingOpts(p)
+     setOptHistory(h.items || [])
+   } catch {}
  }, [])
 
- useEffect(() => { refreshAll(); refreshOpts() }, [refreshAll, refreshOpts])
+ // 获取验证计划列表
+ const refreshVerificationPlans = useCallback(async () => {
+   try {
+     const res = await fetch('/api/verification/')
+     const data = await res.json()
+     setVerificationPlans(data.plans || [])
+   } catch {}
+ }, [])
+
+ useEffect(() => {
+   refreshAll()
+   refreshOpts()
+   refreshVerificationPlans()
+ }, [refreshAll, refreshOpts, refreshVerificationPlans])
 
  const handleEvolve = async () => {
  setEvolving(true)
@@ -103,17 +159,101 @@ export default function AgentEvolution() {
  }
 
  const handleReject = async (optId: string) => {
- try {
- await api.agents.rejectOpt(optId)
- addLog(` 已拒绝优化: ${optId}`)
- refreshOpts()
- } catch (e: any) {
- setError(e.message)
- }
+   try {
+     await api.agents.rejectOpt(optId)
+     addLog(` 已拒绝优化: ${optId}`)
+     refreshOpts()
+   } catch (e: any) {
+     setError(e.message)
+   }
  }
 
  const handleViewInEditor = (optId: string) => {
- navigate(`/workbench?compare=${optId}`)
+   navigate(`/workbench?compare=${optId}`)
+ }
+
+ // 创建验证计划
+ const handleCreatePlan = async () => {
+   try {
+     const res = await fetch('/api/verification/create', {
+       method: 'POST',
+       headers: { 'Content-Type': 'application/json' },
+       body: JSON.stringify({
+         workflow_old: newPlan.workflow_old,
+         workflow_new: newPlan.workflow_new,
+         pilot_scenarios: newPlan.pilot_scenarios.split(',').map(s => s.trim()).filter(Boolean),
+         observation_days: newPlan.observation_days,
+         rollback_threshold_close_rate: newPlan.rollback_threshold_close_rate,
+         rollback_threshold_false_positive: newPlan.rollback_threshold_false_positive
+       })
+     })
+     const data = await res.json()
+     if (data.error) {
+       setError(data.error)
+     } else {
+       addLog(` 验证计划已创建: ${data.plan_id}`)
+       setShowCreatePlan(false)
+       setNewPlan({
+         workflow_old: '',
+         workflow_new: '',
+         pilot_scenarios: '',
+         observation_days: 7,
+         rollback_threshold_close_rate: 5.0,
+         rollback_threshold_false_positive: 3
+       })
+       refreshVerificationPlans()
+     }
+   } catch (e: any) {
+     setError(e.message)
+   }
+ }
+
+ // 开始验证计划
+ const handleStartPlan = async (planId: string) => {
+   try {
+     const res = await fetch(`/api/verification/${planId}/start`, { method: 'POST' })
+     const data = await res.json()
+     if (data.error) {
+       setError(data.error)
+     } else {
+       addLog(`✅ 验证计划已启动: ${planId}`)
+       refreshVerificationPlans()
+     }
+   } catch (e: any) {
+     setError(e.message)
+   }
+ }
+
+ // 回滚验证计划
+ const handleRollbackPlan = async (planId: string) => {
+   try {
+     const res = await fetch(`/api/verification/${planId}/rollback`, {
+       method: 'POST',
+       headers: { 'Content-Type': 'application/json' },
+       body: JSON.stringify({ reason: '手动回滚' })
+     })
+     const data = await res.json()
+     if (data.error) {
+       setError(data.error)
+     } else {
+       addLog(` 已回滚: ${planId}`)
+       refreshVerificationPlans()
+     }
+   } catch (e: any) {
+     setError(e.message)
+   }
+ }
+
+ // 获取验证计划详情
+ const handleViewPlanDetails = async (planId: string) => {
+   try {
+     const res = await fetch(`/api/verification/${planId}`)
+     const data = await res.json()
+     setPlanDetails(data)
+     setSelectedPlan(planId)
+   } catch (e: any) {
+     setError(e.message)
+   }
  }
 
  const riskColor = (risk: string) =>
@@ -336,31 +476,220 @@ export default function AgentEvolution() {
 
  {/* Optimization History */}
  {optHistory.length > 0 && (
- <div style={{
- background: '#fff', borderRadius: 12, padding: 20, marginBottom: 20,
- boxShadow: '0 1px 3px rgba(0,0,0,.06)',
- }}>
- <h3 style={{ margin: '0 0 12px' }}> 优化历史 ({optHistory.length}条)</h3>
- {optHistory.slice(0, 20).map((opt: OptimizationItem) => (
- <div key={opt.opt_id} style={{
- display: 'flex', alignItems: 'center', justifyContent: 'space-between',
- padding: '8px 0', borderBottom: '1px solid #f7fafc', fontSize: 13,
- }}>
- <div>
- <span style={{
- display: 'inline-block', width: 8, height: 8, borderRadius: '50%', marginRight: 8,
- background: opt.status === 'approved' ? '#38a169' : opt.status === 'rejected' ? '#e53e3e' : '#ecc94b',
- }} />
- {opt.opt_id} — {opt.drift_summary.slice(0, 60)}
- </div>
- <div style={{ color: '#718096', fontSize: 12 }}>
- {opt.decided_at ? `${opt.user_decision} · ${opt.decided_at?.slice(0, 16)}` : '待审批'}
- {opt.result_score != null && <span style={{ marginLeft: 8 }}>⭐{opt.result_score}</span>}
- </div>
- </div>
- ))}
- </div>
+   <div style={{
+     background: '#fff', borderRadius: 12, padding: 20, marginBottom: 20,
+     boxShadow: '0 1px 3px rgba(0,0,0,.06)',
+   }}>
+     <h3 style={{ margin: '0 0 12px' }}> 优化历史 ({optHistory.length}条)</h3>
+     {optHistory.slice(0, 20).map((opt: OptimizationItem) => (
+       <div key={opt.opt_id} style={{
+         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+         padding: '8px 0', borderBottom: '1px solid #f7fafc', fontSize: 13,
+       }}>
+         <div>
+           <span style={{
+             display: 'inline-block', width: 8, height: 8, borderRadius: '50%', marginRight: 8,
+             background: opt.status === 'approved' ? '#38a169' : opt.status === 'rejected' ? '#e53e3e' : '#ecc94b',
+           }} />
+           {opt.opt_id} — {opt.drift_summary.slice(0, 60)}
+         </div>
+         <div style={{ color: '#718096', fontSize: 12 }}>
+           {opt.decided_at ? `${opt.user_decision} · ${opt.decided_at?.slice(0, 16)}` : '待审批'}
+           {opt.result_score != null && <span style={{ marginLeft: 8 }}>⭐{opt.result_score}</span>}
+         </div>
+       </div>
+     ))}
+   </div>
  )}
+
+ {/* 验证计划面板 */}
+ <div style={{
+   background: '#fff', borderRadius: 12, padding: 20, marginBottom: 20,
+   boxShadow: '0 1px 3px rgba(0,0,0,.06)',
+ }}>
+   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+     <h3 style={{ margin: 0 }}>  渐进式验证计划</h3>
+     <button onClick={() => setShowCreatePlan(!showCreatePlan)}
+       style={{
+         padding: '8px 16px', borderRadius: 6, border: 'none',
+         background: '#2b6cb0', color: '#fff', fontSize: 13, cursor: 'pointer',
+       }}>
+       {showCreatePlan ? '取消' : '+ 创建验证计划'}
+     </button>
+   </div>
+
+   {/* 创建验证计划表单 */}
+   {showCreatePlan && (
+     <div style={{
+       background: '#f7fafc', borderRadius: 8, padding: 16, marginBottom: 16,
+       border: '1px solid #e2e8f0',
+     }}>
+       <h4 style={{ margin: '0 0 12px', fontSize: 14 }}>创建新验证计划</h4>
+       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+         <div>
+           <label style={{ fontSize: 12, color: '#718096', marginBottom: 4, display: 'block' }}>旧工作流ID</label>
+           <input
+             value={newPlan.workflow_old}
+             onChange={e => setNewPlan({ ...newPlan, workflow_old: e.target.value })}
+             placeholder="old_workflow_v1"
+             style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid #e2e8f0', fontSize: 13 }}
+           />
+         </div>
+         <div>
+           <label style={{ fontSize: 12, color: '#718096', marginBottom: 4, display: 'block' }}>新工作流ID</label>
+           <input
+             value={newPlan.workflow_new}
+             onChange={e => setNewPlan({ ...newPlan, workflow_new: e.target.value })}
+             placeholder="new_workflow_v2"
+             style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid #e2e8f0', fontSize: 13 }}
+           />
+         </div>
+         <div>
+           <label style={{ fontSize: 12, color: '#718096', marginBottom: 4, display: 'block' }}>试点场景（逗号分隔）</label>
+           <input
+             value={newPlan.pilot_scenarios}
+             onChange={e => setNewPlan({ ...newPlan, pilot_scenarios: e.target.value })}
+             placeholder="barn_001, barn_002"
+             style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid #e2e8f0', fontSize: 13 }}
+           />
+         </div>
+         <div>
+           <label style={{ fontSize: 12, color: '#718096', marginBottom: 4, display: 'block' }}>观察天数</label>
+           <input
+             type="number"
+             value={newPlan.observation_days}
+             onChange={e => setNewPlan({ ...newPlan, observation_days: parseInt(e.target.value) || 7 })}
+             style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid #e2e8f0', fontSize: 13 }}
+           />
+         </div>
+         <div>
+           <label style={{ fontSize: 12, color: '#718096', marginBottom: 4, display: 'block' }}>闭环率下降阈值（%）</label>
+           <input
+             type="number"
+             value={newPlan.rollback_threshold_close_rate}
+             onChange={e => setNewPlan({ ...newPlan, rollback_threshold_close_rate: parseFloat(e.target.value) || 5.0 })}
+             style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid #e2e8f0', fontSize: 13 }}
+           />
+         </div>
+         <div>
+           <label style={{ fontSize: 12, color: '#718096', marginBottom: 4, display: 'block' }}>误报增加阈值</label>
+           <input
+             type="number"
+             value={newPlan.rollback_threshold_false_positive}
+             onChange={e => setNewPlan({ ...newPlan, rollback_threshold_false_positive: parseInt(e.target.value) || 3 })}
+             style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid #e2e8f0', fontSize: 13 }}
+           />
+         </div>
+       </div>
+       <button onClick={handleCreatePlan}
+         style={{
+           marginTop: 12, padding: '10px 24px', borderRadius: 6, border: 'none',
+           background: '#38a169', color: '#fff', fontSize: 14, cursor: 'pointer',
+         }}>
+         创建计划
+       </button>
+     </div>
+   )}
+
+   {/* 验证计划列表 */}
+   {verificationPlans.length === 0 ? (
+     <div style={{ textAlign: 'center', color: '#9ca3af', padding: 24 }}>
+       暂无验证计划，点击上方按钮创建
+     </div>
+   ) : (
+     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+       {verificationPlans.map((plan) => (
+         <div key={plan.plan_id} style={{
+           border: '1px solid #e2e8f0', borderRadius: 8, padding: 16,
+           background: plan.status === 'running' ? '#f0fdf4' : plan.status === 'rolled_back' ? '#fef2f2' : '#fff',
+         }}>
+           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+             <div>
+               <strong style={{ fontSize: 14 }}>{plan.plan_id}</strong>
+               <span style={{
+                 marginLeft: 8, padding: '2px 8px', borderRadius: 4, fontSize: 11,
+                 background: plan.stage === 'pilot' ? '#dbeafe' : plan.stage === 'expand' ? '#fef3c7' : '#d1fae5',
+                 color: plan.stage === 'pilot' ? '#1e40af' : plan.stage === 'expand' ? '#92400e' : '#065f46',
+               }}>
+                 {plan.stage === 'pilot' ? '试点' : plan.stage === 'expand' ? '扩大' : '全面'}
+               </span>
+               <span style={{
+                 marginLeft: 4, padding: '2px 8px', borderRadius: 4, fontSize: 11,
+                 background: plan.status === 'running' ? '#d1fae5' : plan.status === 'completed' ? '#dbeafe' : plan.status === 'rolled_back' ? '#fef2f2' : '#f3f4f6',
+                 color: plan.status === 'running' ? '#065f46' : plan.status === 'completed' ? '#1e40af' : plan.status === 'rolled_back' ? '#991b1b' : '#6b7280',
+               }}>
+                 {plan.status === 'running' ? '运行中' : plan.status === 'completed' ? '已完成' : plan.status === 'rolled_back' ? '已回滚' : '待启动'}
+               </span>
+             </div>
+             <div style={{ display: 'flex', gap: 8 }}>
+               {plan.status === 'pending' && (
+                 <button onClick={() => handleStartPlan(plan.plan_id)}
+                   style={{
+                     padding: '6px 16px', borderRadius: 6, border: 'none',
+                     background: '#38a169', color: '#fff', fontSize: 12, cursor: 'pointer',
+                   }}>
+                   启动
+                 </button>
+               )}
+               {plan.status === 'running' && (
+                 <button onClick={() => handleRollbackPlan(plan.plan_id)}
+                   style={{
+                     padding: '6px 16px', borderRadius: 6, border: '1px solid #e53e3e',
+                     background: '#fff', color: '#e53e3e', fontSize: 12, cursor: 'pointer',
+                   }}>
+                   回滚
+                 </button>
+               )}
+               <button onClick={() => handleViewPlanDetails(plan.plan_id)}
+                 style={{
+                   padding: '6px 16px', borderRadius: 6, border: '1px solid #2b6cb0',
+                   background: '#ebf8ff', color: '#2b6cb0', fontSize: 12, cursor: 'pointer',
+                 }}>
+                 详情
+               </button>
+             </div>
+           </div>
+           <div style={{ fontSize: 12, color: '#718096' }}>
+             旧版本: {plan.workflow_old} → 新版本: {plan.workflow_new}
+           </div>
+           <div style={{ fontSize: 12, color: '#718096', marginTop: 4 }}>
+             试点场景: {plan.pilot_scenarios?.join(', ') || '未设置'} | 观察天数: {plan.observation_days}
+           </div>
+           <div style={{ fontSize: 12, color: '#718096', marginTop: 4 }}>
+             基线闭环率: {plan.baseline_close_rate}% | 基线误报: {plan.baseline_false_positive}
+           </div>
+         </div>
+       ))}
+     </div>
+   )}
+
+   {/* 验证计划详情 */}
+   {selectedPlan && planDetails && (
+     <div style={{
+       marginTop: 16, background: '#f7fafc', borderRadius: 8, padding: 16,
+       border: '1px solid #e2e8f0',
+     }}>
+       <h4 style={{ margin: '0 0 12px', fontSize: 14 }}>验证计划详情: {selectedPlan}</h4>
+       {planDetails.summary && (
+         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
+           <Metric label="平均闭环率" value={`${planDetails.summary.avg_close_rate || 0}%`} />
+           <Metric label="总误报数" value={`${planDetails.summary.total_false_positive || 0}`} />
+           <Metric label="总任务数" value={`${planDetails.summary.total_tasks || 0}`} />
+           <Metric label="已观察天数" value={`${planDetails.summary.days_elapsed || 0}`} />
+           <Metric label="闭环率变化" value={`${planDetails.summary.close_rate_change || 0}%`} />
+           <Metric label="是否改善" value={planDetails.summary.is_improving ? '✅ 是' : '❌ 否'} />
+         </div>
+       )}
+       <button onClick={() => { setSelectedPlan(null); setPlanDetails(null); }}
+         style={{
+           marginTop: 12, padding: '6px 16px', borderRadius: 6, border: '1px solid #e2e8f0',
+           background: '#fff', color: '#718096', fontSize: 12, cursor: 'pointer',
+         }}>
+         关闭详情
+       </button>
+     </div>
+   )}
+ </div>
 
  {/* Log */}
  {log.length > 0 && (

@@ -8,7 +8,7 @@ import datetime as dt
 import json, os, sys
 from typing import Optional
 
-U300 = "/Users/sudai/Projects/农牧AI系统"
+from app.core.config import BASE_DIR as U300
 sys.path.insert(0, os.path.join(U300, "backend"))
 
 from app.core.database import query, execute, get_tasks, get_stats
